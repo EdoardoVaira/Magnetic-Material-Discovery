@@ -1,0 +1,646 @@
+
+     Program PWSCF v.7.4.1 starts on 28May2026 at 11:39:24 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on    48 processors
+
+     MPI processes distributed on     1 nodes
+     96803 MiB available memory on the printing compute node when the environment starts
+
+     Reading input from scf_k08.in
+
+     Current dimensions of program PWSCF are:
+     Max number of different atomic species (ntypx) = 10
+     Max number of k-points (npk) =  40000
+     Max angular momentum in pseudopotentials (lmaxx) =  4
+     file Co.pbesol-spn-rrkjus_psl.0.3.1.UPF: wavefunction(s)  3P renormalized
+     file Ge.pbesol-dn-rrkjus_psl.1.0.0.UPF: wavefunction(s)  3D renormalized
+
+     IMPORTANT: XC functional enforced from input :
+     Exchange-correlation= PBESOL
+                           (   1   4  10   8   0   0   0)
+     Any further DFT definition will be discarded
+     Please, verify this is what you really want
+
+     Message from routine setup:
+     using ibrav=0 with symmetry is DISCOURAGED, use correct ibrav instead
+
+     K-points division:     npool     =      12
+     R & G space division:  proc/nbgrp/npool/nimage =       4
+     Subspace diagonalization in iterative solution of the eigenvalue problem:
+     a serial algorithm will be used
+
+
+     Parallelization info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Min         574     289     78                41289    14643    2198
+     Max         575     290     79                41291    14648    2207
+     Sum        2299    1159    313               165161    58583    8801
+
+     Using Slab Decomposition
+
+
+
+     bravais-lattice index     =            0
+     lattice parameter (alat)  =       7.4565  a.u.
+     unit-cell volume          =     665.8896 (a.u.)^3
+     number of atoms/cell      =            9
+     number of atomic types    =            3
+     number of electrons       =       144.00
+     number of Kohn-Sham states=           86
+     kinetic-energy cutoff     =      75.0000  Ry
+     charge density cutoff     =     600.0000  Ry
+     scf convergence threshold =      1.0E-09
+     mixing beta               =       0.2000
+     number of iterations used =            8  local-TF  mixing
+     Exchange-correlation= PBESOL
+                           (   1   4  10   8   0   0   0)
+
+     celldm(1)=   7.456509  celldm(2)=   0.000000  celldm(3)=   0.000000
+     celldm(4)=   0.000000  celldm(5)=   0.000000  celldm(6)=   0.000000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = (   1.000000   0.000000   0.000000 )  
+               a(2) = (  -0.500000   0.866041   0.000001 )  
+               a(3) = (   0.000000   0.000003   1.854631 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = (  1.000000  0.577340 -0.000001 )  
+               b(2) = ( -0.000000  1.154680 -0.000002 )  
+               b(3) = (  0.000000 -0.000001  0.539191 )  
+
+
+     PseudoPot. # 1 for Fe read from file:
+     ./pseudo/Fe.pbesol-spn-rrkjus_psl.1.0.0.UPF
+     MD5 check sum: 484df5943d2d2fc40c67f98a6337a9e2
+     Pseudo is Ultrasoft + core correction, Zval = 16.0
+     Generated using &quot;atomic&quot; code by A. Dal Corso  v.6.3
+     Using radial grid of 1191 points,  6 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+                l(5) =   2
+                l(6) =   2
+     Q(r) pseudized with 0 coefficients 
+
+
+     PseudoPot. # 2 for Co read from file:
+     ./pseudo/Co.pbesol-spn-rrkjus_psl.0.3.1.UPF
+     MD5 check sum: df65536841c871d28055fcb0059894d0
+     Pseudo is Ultrasoft + core correction, Zval = 17.0
+     Generated using &quot;atomic&quot; code by A. Dal Corso  v.6.3
+     Using radial grid of 1193 points,  6 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+                l(5) =   2
+                l(6) =   2
+     Q(r) pseudized with 0 coefficients 
+
+
+     PseudoPot. # 3 for Ge read from file:
+     ./pseudo/Ge.pbesol-dn-rrkjus_psl.1.0.0.UPF
+     MD5 check sum: 3b392afdecb530e26b8b3b87abc29fd4
+     Pseudo is Ultrasoft + core correction, Zval = 14.0
+     Generated using &quot;atomic&quot; code by A. Dal Corso  v.6.3
+     Using radial grid of 1207 points,  6 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+                l(5) =   2
+                l(6) =   2
+     Q(r) pseudized with 0 coefficients 
+
+
+     atomic species   valence    mass     pseudopotential
+     Fe               16.00    55.84500     Fe( 1.00)
+     Co               17.00    58.93319     Co( 1.00)
+     Ge               14.00    72.63000     Ge( 1.00)
+
+     Starting magnetic structure 
+     atomic species   magnetization
+     Fe              0.600
+     Co              0.550
+     Ge              0.000
+
+      2 Sym. Ops. (no inversion) found
+
+
+                                    s                        frac. trans.
+
+      isym =  1     identity                                     
+
+ cryst.   s( 1) = (     1          0          0      )
+                  (     0          1          0      )
+                  (     0          0          1      )
+
+ cart.    s( 1) = (  1.0000000  0.0000000 -0.0000000 )
+                  ( -0.0000000  1.0000000 -0.0000000 )
+                  (  0.0000000  0.0000000  1.0000000 )
+
+
+      isym =  2     inv. 180 deg rotation - cart. axis [1,0,0]   
+
+ cryst.   s( 2) = (    -1          0          0      )
+                  (     1          1          0      )
+                  (     0          0          1      )
+
+ cart.    s( 2) = ( -1.0000000  0.0000002 -0.0000000 )
+                  ( -0.0000000  1.0000000 -0.0000000 )
+                  (  0.0000000  0.0000000  1.0000000 )
+
+
+   Cartesian axes
+
+     site n.     atom                  positions (alat units)
+         1        Fe     tau(   1) = (  -0.0000000   0.0000017   1.8460296  )
+         2        Fe     tau(   2) = (   0.0000000   0.0000019   0.6210511  )
+         3        Fe     tau(   3) = (   0.4999995   0.2886825   0.8327781  )
+         4        Fe     tau(   4) = (   0.0000000   0.5773623   1.0292401  )
+         5        Fe     tau(   5) = (   0.0000000   0.0000017   1.2390805  )
+         6        Fe     tau(   6) = (   0.0000000   0.5773615   1.6480725  )
+         7        Co     tau(   7) = (   0.0000000   0.5773615   0.4177537  )
+         8        Co     tau(   8) = (   0.4999995   0.2886815   1.4350966  )
+         9        Ge     tau(   9) = (   0.4999995   0.2886799   0.2040489  )
+
+   Crystallographic axes
+
+     site n.     atom                  positions (cryst. coord.)
+         1        Fe     tau(   1) = ( -0.0000008 -0.0000015  0.9953625  )
+         2        Fe     tau(   2) = (  0.0000005  0.0000010  0.3348652  )
+         3        Fe     tau(   3) = (  0.6666667  0.3333344  0.4490262  )
+         4        Fe     tau(   4) = (  0.3333335  0.6666669  0.5549565  )
+         5        Fe     tau(   5) = ( -0.0000002 -0.0000003  0.6681010  )
+         6        Fe     tau(   6) = (  0.3333324  0.6666647  0.8886253  )
+         7        Co     tau(   7) = (  0.3333335  0.6666671  0.2252485  )
+         8        Co     tau(   8) = (  0.6666656  0.3333321  0.7737908  )
+         9        Ge     tau(   9) = (  0.6666658  0.3333326  0.1100211  )
+
+     number of k points=   114  Marzari-Vanderbilt smearing, width (Ry)=  0.0200
+                       cart. coord. in units 2pi/alat
+        k(    1) = (   0.0000000   0.0000000   0.0000000), wk =   0.0026042
+        k(    2) = (   0.0000000  -0.0000001   0.0898652), wk =   0.0052083
+        k(    3) = (   0.0000000  -0.0000003   0.1797303), wk =   0.0052083
+        k(    4) = (  -0.0000000   0.0000004  -0.2695955), wk =   0.0026042
+        k(    5) = (  -0.0000000   0.1443350  -0.0000002), wk =   0.0052083
+        k(    6) = (  -0.0000000   0.1443349   0.0898649), wk =   0.0052083
+        k(    7) = (  -0.0000000   0.1443347   0.1797301), wk =   0.0052083
+        k(    8) = (  -0.0000000   0.1443355  -0.2695957), wk =   0.0052083
+        k(    9) = (  -0.0000000   0.1443353  -0.1797306), wk =   0.0052083
+        k(   10) = (  -0.0000000   0.1443352  -0.0898654), wk =   0.0052083
+        k(   11) = (  -0.0000000   0.2886701  -0.0000005), wk =   0.0052083
+        k(   12) = (  -0.0000000   0.2886699   0.0898647), wk =   0.0052083
+        k(   13) = (  -0.0000000   0.2886698   0.1797298), wk =   0.0052083
+        k(   14) = (  -0.0000000   0.2886705  -0.2695959), wk =   0.0052083
+        k(   15) = (  -0.0000000   0.2886703  -0.1797308), wk =   0.0052083
+        k(   16) = (  -0.0000000   0.2886702  -0.0898656), wk =   0.0052083
+        k(   17) = (  -0.0000000   0.4330051  -0.0000007), wk =   0.0052083
+        k(   18) = (  -0.0000000   0.4330049   0.0898645), wk =   0.0052083
+        k(   19) = (  -0.0000000   0.4330048   0.1797296), wk =   0.0052083
+        k(   20) = (  -0.0000000   0.4330055  -0.2695962), wk =   0.0052083
+        k(   21) = (  -0.0000000   0.4330054  -0.1797310), wk =   0.0052083
+        k(   22) = (  -0.0000000   0.4330052  -0.0898659), wk =   0.0052083
+        k(   23) = (   0.0000000  -0.5773401   0.0000009), wk =   0.0026042
+        k(   24) = (   0.0000000  -0.5773403   0.0898661), wk =   0.0052083
+        k(   25) = (   0.0000000  -0.5773404   0.1797313), wk =   0.0052083
+        k(   26) = (   0.0000000  -0.5773397  -0.2695945), wk =   0.0026042
+        k(   27) = (   0.1250000   0.0721675  -0.0000001), wk =   0.0104167
+        k(   28) = (   0.1250000   0.0721674   0.0898650), wk =   0.0104167
+        k(   29) = (   0.1250000   0.0721672   0.1797302), wk =   0.0104167
+        k(   30) = (   0.1250000   0.0721679  -0.2695956), wk =   0.0104167
+        k(   31) = (   0.1250000   0.0721678  -0.1797304), wk =   0.0104167
+        k(   32) = (   0.1250000   0.0721676  -0.0898653), wk =   0.0104167
+        k(   33) = (   0.1250000   0.2165025  -0.0000004), wk =   0.0104167
+        k(   34) = (   0.1250000   0.2165024   0.0898648), wk =   0.0104167
+        k(   35) = (   0.1250000   0.2165022   0.1797300), wk =   0.0104167
+        k(   36) = (   0.1250000   0.2165030  -0.2695958), wk =   0.0104167
+        k(   37) = (   0.1250000   0.2165028  -0.1797307), wk =   0.0104167
+        k(   38) = (   0.1250000   0.2165027  -0.0898655), wk =   0.0104167
+        k(   39) = (   0.1250000   0.3608376  -0.0000006), wk =   0.0104167
+        k(   40) = (   0.1250000   0.3608374   0.0898646), wk =   0.0104167
+        k(   41) = (   0.1250000   0.3608373   0.1797297), wk =   0.0104167
+        k(   42) = (   0.1250000   0.3608380  -0.2695961), wk =   0.0104167
+        k(   43) = (   0.1250000   0.3608378  -0.1797309), wk =   0.0104167
+        k(   44) = (   0.1250000   0.3608377  -0.0898657), wk =   0.0104167
+        k(   45) = (   0.1250000   0.5051726  -0.0000008), wk =   0.0104167
+        k(   46) = (   0.1250000   0.5051724   0.0898643), wk =   0.0104167
+        k(   47) = (   0.1250000   0.5051723   0.1797295), wk =   0.0104167
+        k(   48) = (   0.1250000   0.5051730  -0.2695963), wk =   0.0104167
+        k(   49) = (   0.1250000   0.5051729  -0.1797311), wk =   0.0104167
+        k(   50) = (   0.1250000   0.5051727  -0.0898660), wk =   0.0104167
+        k(   51) = (   0.2500000   0.1443350  -0.0000002), wk =   0.0104167
+        k(   52) = (   0.2500000   0.1443349   0.0898649), wk =   0.0104167
+        k(   53) = (   0.2500000   0.1443347   0.1797301), wk =   0.0104167
+        k(   54) = (   0.2500000   0.1443354  -0.2695957), wk =   0.0104167
+        k(   55) = (   0.2500000   0.1443353  -0.1797306), wk =   0.0104167
+        k(   56) = (   0.2500000   0.1443352  -0.0898654), wk =   0.0104167
+        k(   57) = (   0.2500000   0.2886700  -0.0000005), wk =   0.0104167
+        k(   58) = (   0.2500000   0.2886699   0.0898647), wk =   0.0104167
+        k(   59) = (   0.2500000   0.2886697   0.1797298), wk =   0.0104167
+        k(   60) = (   0.2500000   0.2886705  -0.2695959), wk =   0.0104167
+        k(   61) = (   0.2500000   0.2886703  -0.1797308), wk =   0.0104167
+        k(   62) = (   0.2500000   0.2886702  -0.0898656), wk =   0.0104167
+        k(   63) = (   0.2500000   0.4330051  -0.0000007), wk =   0.0104167
+        k(   64) = (   0.2500000   0.4330049   0.0898645), wk =   0.0104167
+        k(   65) = (   0.2500000   0.4330048   0.1797296), wk =   0.0104167
+        k(   66) = (   0.2500000   0.4330055  -0.2695962), wk =   0.0104167
+        k(   67) = (   0.2500000   0.4330054  -0.1797310), wk =   0.0104167
+        k(   68) = (   0.2500000   0.4330052  -0.0898659), wk =   0.0104167
+        k(   69) = (   0.2500000   0.5773401  -0.0000009), wk =   0.0052083
+        k(   70) = (   0.2500000   0.5773399   0.0898642), wk =   0.0104167
+        k(   71) = (   0.2500000   0.5773398   0.1797294), wk =   0.0104167
+        k(   72) = (   0.2500000   0.5773405  -0.2695964), wk =   0.0052083
+        k(   73) = (   0.2500000  -0.0000000   0.0000000), wk =   0.0052083
+        k(   74) = (   0.2500000  -0.0000002   0.0898652), wk =   0.0104167
+        k(   75) = (   0.2500000  -0.0000003   0.1797303), wk =   0.0104167
+        k(   76) = (   0.2500000   0.0000004  -0.2695955), wk =   0.0052083
+        k(   77) = (   0.3750000   0.2165025  -0.0000004), wk =   0.0104167
+        k(   78) = (   0.3750000   0.2165024   0.0898648), wk =   0.0104167
+        k(   79) = (   0.3750000   0.2165022   0.1797300), wk =   0.0104167
+        k(   80) = (   0.3750000   0.2165029  -0.2695958), wk =   0.0104167
+        k(   81) = (   0.3750000   0.2165028  -0.1797307), wk =   0.0104167
+        k(   82) = (   0.3750000   0.2165027  -0.0898655), wk =   0.0104167
+        k(   83) = (   0.3750000   0.3608375  -0.0000006), wk =   0.0104167
+        k(   84) = (   0.3750000   0.3608374   0.0898646), wk =   0.0104167
+        k(   85) = (   0.3750000   0.3608372   0.1797297), wk =   0.0104167
+        k(   86) = (   0.3750000   0.3608380  -0.2695961), wk =   0.0104167
+        k(   87) = (   0.3750000   0.3608378  -0.1797309), wk =   0.0104167
+        k(   88) = (   0.3750000   0.3608377  -0.0898657), wk =   0.0104167
+        k(   89) = (   0.3750000   0.5051726  -0.0000008), wk =   0.0104167
+        k(   90) = (   0.3750000   0.5051724   0.0898643), wk =   0.0104167
+        k(   91) = (   0.3750000   0.5051723   0.1797295), wk =   0.0104167
+        k(   92) = (   0.3750000   0.5051730  -0.2695963), wk =   0.0104167
+        k(   93) = (   0.3750000   0.5051729  -0.1797311), wk =   0.0104167
+        k(   94) = (   0.3750000   0.5051727  -0.0898660), wk =   0.0104167
+        k(   95) = (   0.3750000  -0.0721675   0.0000001), wk =   0.0104167
+        k(   96) = (   0.3750000  -0.0721677   0.0898653), wk =   0.0104167
+        k(   97) = (   0.3750000  -0.0721678   0.1797304), wk =   0.0104167
+        k(   98) = (   0.3750000  -0.0721671  -0.2695954), wk =   0.0104167
+        k(   99) = (   0.3750000  -0.0721673  -0.1797302), wk =   0.0104167
+        k(  100) = (   0.3750000  -0.0721674  -0.0898650), wk =   0.0104167
+        k(  101) = (  -0.5000000  -0.2886700   0.0000005), wk =   0.0052083
+        k(  102) = (  -0.5000000  -0.2886702   0.0898656), wk =   0.0104167
+        k(  103) = (  -0.5000000  -0.2886703   0.1797308), wk =   0.0104167
+        k(  104) = (  -0.5000000  -0.2886696  -0.2695950), wk =   0.0052083
+        k(  105) = (  -0.5000000  -0.1443350   0.0000002), wk =   0.0104167
+        k(  106) = (  -0.5000000  -0.1443351   0.0898654), wk =   0.0104167
+        k(  107) = (  -0.5000000  -0.1443353   0.1797306), wk =   0.0104167
+        k(  108) = (  -0.5000000  -0.1443346  -0.2695952), wk =   0.0104167
+        k(  109) = (  -0.5000000  -0.1443347  -0.1797301), wk =   0.0104167
+        k(  110) = (  -0.5000000  -0.1443348  -0.0898649), wk =   0.0104167
+        k(  111) = (  -0.5000000   0.0000000  -0.0000000), wk =   0.0052083
+        k(  112) = (  -0.5000000  -0.0000001   0.0898652), wk =   0.0104167
+        k(  113) = (  -0.5000000  -0.0000003   0.1797303), wk =   0.0104167
+        k(  114) = (  -0.5000000   0.0000005  -0.2695955), wk =   0.0052083
+
+                       cryst. coord.
+        k(    1) = (   0.0000000   0.0000000   0.0000000), wk =   0.0026042
+        k(    2) = (   0.0000000   0.0000000   0.1666667), wk =   0.0052083
+        k(    3) = (   0.0000000   0.0000000   0.3333333), wk =   0.0052083
+        k(    4) = (   0.0000000   0.0000000  -0.5000000), wk =   0.0026042
+        k(    5) = (   0.0000000   0.1250000   0.0000000), wk =   0.0052083
+        k(    6) = (   0.0000000   0.1250000   0.1666667), wk =   0.0052083
+        k(    7) = (   0.0000000   0.1250000   0.3333333), wk =   0.0052083
+        k(    8) = (   0.0000000   0.1250000  -0.5000000), wk =   0.0052083
+        k(    9) = (   0.0000000   0.1250000  -0.3333333), wk =   0.0052083
+        k(   10) = (  -0.0000000   0.1250000  -0.1666667), wk =   0.0052083
+        k(   11) = (   0.0000000   0.2500000   0.0000000), wk =   0.0052083
+        k(   12) = (   0.0000000   0.2500000   0.1666667), wk =   0.0052083
+        k(   13) = (   0.0000000   0.2500000   0.3333333), wk =   0.0052083
+        k(   14) = (   0.0000000   0.2500000  -0.5000000), wk =   0.0052083
+        k(   15) = (  -0.0000000   0.2500000  -0.3333333), wk =   0.0052083
+        k(   16) = (   0.0000000   0.2500000  -0.1666667), wk =   0.0052083
+        k(   17) = (   0.0000000   0.3750000   0.0000000), wk =   0.0052083
+        k(   18) = (   0.0000000   0.3750000   0.1666667), wk =   0.0052083
+        k(   19) = (   0.0000000   0.3750000   0.3333333), wk =   0.0052083
+        k(   20) = (   0.0000000   0.3750000  -0.5000000), wk =   0.0052083
+        k(   21) = (   0.0000000   0.3750000  -0.3333333), wk =   0.0052083
+        k(   22) = (   0.0000000   0.3750000  -0.1666667), wk =   0.0052083
+        k(   23) = (   0.0000000  -0.5000000  -0.0000000), wk =   0.0026042
+        k(   24) = (   0.0000000  -0.5000000   0.1666667), wk =   0.0052083
+        k(   25) = (  -0.0000000  -0.5000000   0.3333333), wk =   0.0052083
+        k(   26) = (   0.0000000  -0.5000000  -0.5000000), wk =   0.0026042
+        k(   27) = (   0.1250000   0.0000000   0.0000000), wk =   0.0104167
+        k(   28) = (   0.1250000   0.0000000   0.1666667), wk =   0.0104167
+        k(   29) = (   0.1250000   0.0000000   0.3333333), wk =   0.0104167
+        k(   30) = (   0.1250000   0.0000000  -0.5000000), wk =   0.0104167
+        k(   31) = (   0.1250000   0.0000000  -0.3333333), wk =   0.0104167
+        k(   32) = (   0.1250000   0.0000000  -0.1666667), wk =   0.0104167
+        k(   33) = (   0.1250000   0.1250000   0.0000000), wk =   0.0104167
+        k(   34) = (   0.1250000   0.1250000   0.1666667), wk =   0.0104167
+        k(   35) = (   0.1250000   0.1250000   0.3333333), wk =   0.0104167
+        k(   36) = (   0.1250000   0.1250000  -0.5000000), wk =   0.0104167
+        k(   37) = (   0.1250000   0.1250000  -0.3333333), wk =   0.0104167
+        k(   38) = (   0.1250000   0.1250000  -0.1666667), wk =   0.0104167
+        k(   39) = (   0.1250000   0.2500000   0.0000000), wk =   0.0104167
+        k(   40) = (   0.1250000   0.2500000   0.1666667), wk =   0.0104167
+        k(   41) = (   0.1250000   0.2500000   0.3333333), wk =   0.0104167
+        k(   42) = (   0.1250000   0.2500000  -0.5000000), wk =   0.0104167
+        k(   43) = (   0.1250000   0.2500000  -0.3333333), wk =   0.0104167
+        k(   44) = (   0.1250000   0.2500000  -0.1666667), wk =   0.0104167
+        k(   45) = (   0.1250000   0.3750000   0.0000000), wk =   0.0104167
+        k(   46) = (   0.1250000   0.3750000   0.1666667), wk =   0.0104167
+        k(   47) = (   0.1250000   0.3750000   0.3333333), wk =   0.0104167
+        k(   48) = (   0.1250000   0.3750000  -0.5000000), wk =   0.0104167
+        k(   49) = (   0.1250000   0.3750000  -0.3333333), wk =   0.0104167
+        k(   50) = (   0.1250000   0.3750000  -0.1666667), wk =   0.0104167
+        k(   51) = (   0.2500000   0.0000000   0.0000000), wk =   0.0104167
+        k(   52) = (   0.2500000   0.0000000   0.1666667), wk =   0.0104167
+        k(   53) = (   0.2500000   0.0000000   0.3333333), wk =   0.0104167
+        k(   54) = (   0.2500000  -0.0000000  -0.5000000), wk =   0.0104167
+        k(   55) = (   0.2500000   0.0000000  -0.3333333), wk =   0.0104167
+        k(   56) = (   0.2500000   0.0000000  -0.1666667), wk =   0.0104167
+        k(   57) = (   0.2500000   0.1250000   0.0000000), wk =   0.0104167
+        k(   58) = (   0.2500000   0.1250000   0.1666667), wk =   0.0104167
+        k(   59) = (   0.2500000   0.1250000   0.3333333), wk =   0.0104167
+        k(   60) = (   0.2500000   0.1250000  -0.5000000), wk =   0.0104167
+        k(   61) = (   0.2500000   0.1250000  -0.3333333), wk =   0.0104167
+        k(   62) = (   0.2500000   0.1250000  -0.1666667), wk =   0.0104167
+        k(   63) = (   0.2500000   0.2500000   0.0000000), wk =   0.0104167
+        k(   64) = (   0.2500000   0.2500000   0.1666667), wk =   0.0104167
+        k(   65) = (   0.2500000   0.2500000   0.3333333), wk =   0.0104167
+        k(   66) = (   0.2500000   0.2500000  -0.5000000), wk =   0.0104167
+        k(   67) = (   0.2500000   0.2500000  -0.3333333), wk =   0.0104167
+        k(   68) = (   0.2500000   0.2500000  -0.1666667), wk =   0.0104167
+        k(   69) = (   0.2500000   0.3750000   0.0000000), wk =   0.0052083
+        k(   70) = (   0.2500000   0.3750000   0.1666667), wk =   0.0104167
+        k(   71) = (   0.2500000   0.3750000   0.3333333), wk =   0.0104167
+        k(   72) = (   0.2500000   0.3750000  -0.5000000), wk =   0.0052083
+        k(   73) = (   0.2500000  -0.1250000  -0.0000000), wk =   0.0052083
+        k(   74) = (   0.2500000  -0.1250000   0.1666667), wk =   0.0104167
+        k(   75) = (   0.2500000  -0.1250000   0.3333333), wk =   0.0104167
+        k(   76) = (   0.2500000  -0.1250000  -0.5000000), wk =   0.0052083
+        k(   77) = (   0.3750000   0.0000000  -0.0000000), wk =   0.0104167
+        k(   78) = (   0.3750000   0.0000000   0.1666667), wk =   0.0104167
+        k(   79) = (   0.3750000   0.0000000   0.3333333), wk =   0.0104167
+        k(   80) = (   0.3750000   0.0000000  -0.5000000), wk =   0.0104167
+        k(   81) = (   0.3750000   0.0000000  -0.3333333), wk =   0.0104167
+        k(   82) = (   0.3750000   0.0000000  -0.1666667), wk =   0.0104167
+        k(   83) = (   0.3750000   0.1250000   0.0000000), wk =   0.0104167
+        k(   84) = (   0.3750000   0.1250000   0.1666667), wk =   0.0104167
+        k(   85) = (   0.3750000   0.1250000   0.3333333), wk =   0.0104167
+        k(   86) = (   0.3750000   0.1250000  -0.5000000), wk =   0.0104167
+        k(   87) = (   0.3750000   0.1250000  -0.3333333), wk =   0.0104167
+        k(   88) = (   0.3750000   0.1250000  -0.1666667), wk =   0.0104167
+        k(   89) = (   0.3750000   0.2500000  -0.0000000), wk =   0.0104167
+        k(   90) = (   0.3750000   0.2500000   0.1666667), wk =   0.0104167
+        k(   91) = (   0.3750000   0.2500000   0.3333333), wk =   0.0104167
+        k(   92) = (   0.3750000   0.2500000  -0.5000000), wk =   0.0104167
+        k(   93) = (   0.3750000   0.2500000  -0.3333333), wk =   0.0104167
+        k(   94) = (   0.3750000   0.2500000  -0.1666667), wk =   0.0104167
+        k(   95) = (   0.3750000  -0.2500000  -0.0000000), wk =   0.0104167
+        k(   96) = (   0.3750000  -0.2500000   0.1666667), wk =   0.0104167
+        k(   97) = (   0.3750000  -0.2500000   0.3333333), wk =   0.0104167
+        k(   98) = (   0.3750000  -0.2500000  -0.5000000), wk =   0.0104167
+        k(   99) = (   0.3750000  -0.2500000  -0.3333333), wk =   0.0104167
+        k(  100) = (   0.3750000  -0.2500000  -0.1666667), wk =   0.0104167
+        k(  101) = (  -0.5000000  -0.0000000   0.0000000), wk =   0.0052083
+        k(  102) = (  -0.5000000  -0.0000000   0.1666667), wk =   0.0104167
+        k(  103) = (  -0.5000000  -0.0000000   0.3333333), wk =   0.0104167
+        k(  104) = (  -0.5000000  -0.0000000  -0.5000000), wk =   0.0052083
+        k(  105) = (  -0.5000000   0.1250000   0.0000000), wk =   0.0104167
+        k(  106) = (  -0.5000000   0.1250000   0.1666667), wk =   0.0104167
+        k(  107) = (  -0.5000000   0.1250000   0.3333333), wk =   0.0104167
+        k(  108) = (  -0.5000000   0.1250000  -0.5000000), wk =   0.0104167
+        k(  109) = (  -0.5000000   0.1250000  -0.3333333), wk =   0.0104167
+        k(  110) = (  -0.5000000   0.1250000  -0.1666667), wk =   0.0104167
+        k(  111) = (  -0.5000000   0.2500000   0.0000000), wk =   0.0052083
+        k(  112) = (  -0.5000000   0.2500000   0.1666667), wk =   0.0104167
+        k(  113) = (  -0.5000000   0.2500000   0.3333333), wk =   0.0104167
+        k(  114) = (  -0.5000000   0.2500000  -0.5000000), wk =   0.0052083
+
+     Dense  grid:   165161 G-vectors     FFT dimensions: (  60,  60, 108)
+
+     Smooth grid:    58583 G-vectors     FFT dimensions: (  45,  45,  80)
+
+     Dynamical RAM for                 wfc:       2.40 MB
+
+     Dynamical RAM for     wfc (w. buffer):       2.40 MB
+
+     Dynamical RAM for           str. fact:       1.89 MB
+
+     Dynamical RAM for           local pot:       0.00 MB
+
+     Dynamical RAM for          nlocal pot:       4.51 MB
+
+     Dynamical RAM for                qrad:       5.90 MB
+
+     Dynamical RAM for          rho,v,vnew:       8.23 MB
+
+     Dynamical RAM for               rhoin:       2.74 MB
+
+     Dynamical RAM for           G-vectors:       2.47 MB
+
+     Dynamical RAM for          h,s,v(r/c):       1.35 MB
+
+     Dynamical RAM for          <psi|beta>:       0.21 MB
+
+     Dynamical RAM for                 psi:       4.79 MB
+
+     Dynamical RAM for                hpsi:       4.79 MB
+
+     Dynamical RAM for                spsi:       4.79 MB
+
+     Dynamical RAM for      wfcinit/wfcrot:       4.96 MB
+
+     Dynamical RAM for           addusdens:      11.29 MB
+
+     Estimated static dynamical RAM per process >      35.11 MB
+
+     Estimated max dynamical RAM per process >      52.43 MB
+
+     Estimated total dynamical RAM >       2.46 GB
+
+     Check: negative core charge=   -0.000015
+     Generating pointlists ...
+     new r_m :   0.2485 (alat units)  1.8526 (a.u.) for type    1
+     new r_m :   0.2485 (alat units)  1.8526 (a.u.) for type    2
+     new r_m :   0.2538 (alat units)  1.8925 (a.u.) for type    3
+
+     Initial potential from superposition of free atoms
+
+     starting charge     143.9963, renormalised to     144.0000
+     Starting wfcs are   89 randomized atomic wfcs
+
+     total cpu time spent up to now is      492.4 secs
+
+     Self-consistent Calculation
+
+     iteration #  1     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           136 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         89506 MiB available memory on the node where the printing process lives
+------------------
+     ethr =  1.00E-02,  avg # of iterations =  4.4
+
+     total cpu time spent up to now is     3813.5 secs
+
+     total energy              =   -2250.10415912 Ry
+     estimated scf accuracy    <       8.75049557 Ry
+
+     total magnetization       =    26.25 Bohr mag/cell
+     absolute magnetization    =    27.52 Bohr mag/cell
+
+     iteration #  2     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           147 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         88988 MiB available memory on the node where the printing process lives
+------------------
+     ethr =  6.08E-03,  avg # of iterations =  1.2
+
+     negative rho (up, down):  0.000E+00 1.318E-03
+
+     total cpu time spent up to now is     5201.3 secs
+
+     total energy              =   -2253.50793046 Ry
+     estimated scf accuracy    <       5.76571499 Ry
+
+     total magnetization       =    25.41 Bohr mag/cell
+     absolute magnetization    =    26.84 Bohr mag/cell
+
+     iteration #  3     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           147 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         89128 MiB available memory on the node where the printing process lives
+------------------
+     ethr =  4.00E-03,  avg # of iterations =  1.2
+
+     negative rho (up, down):  0.000E+00 1.773E-03
+
+     total cpu time spent up to now is     6662.7 secs
+
+     total energy              =   -2254.30654074 Ry
+     estimated scf accuracy    <       1.31037266 Ry
+
+     total magnetization       =    20.86 Bohr mag/cell
+     absolute magnetization    =    23.27 Bohr mag/cell
+
+     iteration #  4     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           147 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         89061 MiB available memory on the node where the printing process lives
+------------------
+     ethr =  9.10E-04,  avg # of iterations =  2.1
+
+     negative rho (up, down):  0.000E+00 1.839E-03
+
+     total cpu time spent up to now is     8681.9 secs
+
+     total energy              =   -2254.49518627 Ry
+     estimated scf accuracy    <       0.37988811 Ry
+
+     total magnetization       =    18.89 Bohr mag/cell
+     absolute magnetization    =    21.19 Bohr mag/cell
+
+     iteration #  5     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           147 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         89168 MiB available memory on the node where the printing process lives
+------------------
+     ethr =  2.64E-04,  avg # of iterations =  4.8
+
+     negative rho (up, down):  0.000E+00 1.337E-03
+
+     total cpu time spent up to now is    12738.1 secs
+
+     total energy              =   -2254.53279278 Ry
+     estimated scf accuracy    <       0.12107597 Ry
+
+     total magnetization       =    17.64 Bohr mag/cell
+     absolute magnetization    =    19.60 Bohr mag/cell
+
+     iteration #  6     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           147 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         89012 MiB available memory on the node where the printing process lives
+------------------
+     ethr =  8.41E-05,  avg # of iterations =  5.2
+
+     negative rho (up, down):  0.000E+00 1.101E-03
+
+     total cpu time spent up to now is    17545.1 secs
+
+     total energy              =   -2254.55530125 Ry
+     estimated scf accuracy    <       0.03249007 Ry
+
+     total magnetization       =    17.10 Bohr mag/cell
+     absolute magnetization    =    18.65 Bohr mag/cell
+
+     iteration #  7     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           147 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         89107 MiB available memory on the node where the printing process lives
+------------------
+     ethr =  2.26E-05,  avg # of iterations =  4.8
+
+     negative rho (up, down):  0.000E+00 9.152E-04
+
+     total cpu time spent up to now is    21946.4 secs
+
+     total energy              =   -2254.56057565 Ry
+     estimated scf accuracy    <       0.01508570 Ry
+
+     total magnetization       =    17.03 Bohr mag/cell
+     absolute magnetization    =    18.40 Bohr mag/cell
+
+     iteration #  8     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           147 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         88990 MiB available memory on the node where the printing process lives
+------------------
+     ethr =  1.05E-05,  avg # of iterations =  2.9
+
+     negative rho (up, down):  0.000E+00 7.325E-04
+
+     total cpu time spent up to now is    24871.2 secs
+
+     total energy              =   -2254.56194754 Ry
+     estimated scf accuracy    <       0.01207495 Ry
+
+     total magnetization       =    17.00 Bohr mag/cell
+     absolute magnetization    =    18.27 Bohr mag/cell
+
+     iteration #  9     ecut=    75.00 Ry     beta= 0.20
+     Davidson diagonalization with overlap
+
+---- Real-time Memory Report at c_bands before calling an iterative solver
+           147 MiB given to the printing process from OS
+             0 MiB allocation reported by mallinfo(arena+hblkhd)
+         89078 MiB available memory on the node where the printing process lives
+------------------

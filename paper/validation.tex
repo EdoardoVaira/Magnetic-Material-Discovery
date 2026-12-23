@@ -1,0 +1,100 @@
+\section{DFT Validation}
+\label{sec:validation}
+
+\subsection{Quick SCF Validation Protocol}
+
+We perform first-pass DFT validation on the top screened candidates to test the model's magnetic/nonmagnetic separation, ordering trends, and moment scale. The smoke-run protocol uses Quantum ESPRESSO 7.4.1~\cite{giannozzi2009qe,giannozzi2017qe} with the PBEsol exchange--correlation functional~\cite{perdew2008pbesol}, 2 MPI ranks, and CG diagonalization. Common settings are a plane-wave cutoff $\texttt{ecutwfc} = 60$~Ry, charge-density cutoff $\texttt{ecutrho} = 480$~Ry, Marzari--Vanderbilt cold smearing with $\texttt{degauss} = 0.04$~Ry, and scalar-relativistic PAW or ultrasoft pseudopotentials from PSlibrary~\cite{dalcorso2014pslibrary}. The automatic $k$-point grids are $4\times4\times3$ for Fe$_2$Co and Fe$_6$Co$_2$Ge, and $4\times4\times4$ for VFe$_{15}$. The purpose is to check whether the model correctly identifies magnetic candidates and gets the moment scale approximately right; these are not full publication-grade convergence runs. We run three magnetic configurations per candidate (FM, FiM, NM) initialized from ferromagnetic, ferrimagnetic, and nonmagnetic starting densities.
+
+Across all three validated candidates---the top three rare-earth-free entries of the low-cost shortlist (Section~\ref{sec:screening})---the model correctly distinguishes magnetic from nonmagnetic character. The FM/FiM distinction is more subtle: VFe$_{15}$ shows near-degenerate FM and FiM total energies in DFT, yet in both magnetic configurations the local-moment pattern is ferrimagnetic, so the model's FiM prediction is physically well supported.
+
+\subsection{Magnetic-State Checks}
+
+\subsubsection[Fe2Co]{Fe$_2$Co}
+
+The model predicted Fe$_2$Co ($P\bar{3}m1$, 6 atoms) as FM with moment $2.56~\mu_\text{B}$/atom, $T_\text{c} = 433$~K, and $E_\text{hull} = 0.026$~eV/atom. DFT confirms FM as the clear ground state: $E_\text{FM} < E_\text{FiM} < E_\text{NM}$ with $\Delta E_\text{FiM-FM} = 240.9$~meV/atom and $\Delta E_\text{NM-FM} = 558.1$~meV/atom. The converged FM total magnetization is $14.01~\mu_\text{B}$/cell ($2.335~\mu_\text{B}$/atom). The model correctly predicted FM and got the moment in the right ballpark, though slightly high.
+
+\subsubsection[VFe15]{VFe$_{15}$}
+
+The model predicted VFe$_{15}$ ($Pm\bar{3}m$, 16 atoms) as FiM with moment $2.29~\mu_\text{B}$/atom and $T_\text{c} = 466$~K. DFT reveals FM and FiM to be nearly degenerate, with $E_\text{FiM} - E_\text{FM} = 0.0035$~meV/atom---effectively zero at this level of convergence. However, the V site converges to a negative local moment ($-1.06~\mu_\text{B}$ in the FM-initialized run, $-1.07~\mu_\text{B}$ in the FiM-initialized run) while all Fe sites stay positive ($+2.13$ to $+2.52~\mu_\text{B}$), so the physically meaningful local-moment pattern is ferrimagnetic in both magnetic runs. NM is decisively ruled out ($\Delta E_\text{NM-FM} = 386.94$~meV/atom). The final moment scale is approximately $1.93~\mu_\text{B}$/atom. The model's FiM prediction is physically well supported despite the near-degenerate total energies.
+
+\subsubsection[Fe6Co2Ge]{Fe$_6$Co$_2$Ge}
+
+The model predicted Fe$_6$Co$_2$Ge ($P3m1$, 9 atoms) as FM with moment $1.98~\mu_\text{B}$/atom, $T_\text{c} = 459$~K, and $E_\text{hull} = 0.022$~eV/atom. FM converges cleanly with energy $-2705.3095$~Ry and total magnetization $17.30~\mu_\text{B}$/cell ($1.92~\mu_\text{B}$/atom). NM converges to $-2705.0298$~Ry. The FiM branch terminates without convergence after 100 SCF iterations (last energy $-2705.1481$~Ry, last magnetization $-3.20~\mu_\text{B}$/cell). The robust comparison is therefore FM versus NM, where $\Delta E_\text{NM-FM} = 422.94$~meV/atom. The non-converged FiM trajectory also remains far above FM at its final iteration ($244.1$~meV/atom), so it does not reveal a low-energy competing FiM state. The converged FM moment of $1.92~\mu_\text{B}$/atom is in close agreement with the GNN prediction of $1.98~\mu_\text{B}$/atom.
+
+\subsection[Fe6Co2Ge: Structure]{Fe$_6$Co$_2$Ge: Structure}
+
+Fe$_6$Co$_2$Ge crystallizes in the trigonal $P3m1$ space group with $a = b = 4.027$~\AA, $c = 7.461$~\AA, $\gamma = 120^\circ$, $V = 104.77$~\AA$^3$, and 9 atoms per unit cell. All atoms sit on Wyckoff-$1a$/$1b$/$1c$ uniaxial sites at distinct $z$ coordinates along the $c$-axis: six Fe at $z \in \{0.00,\, 0.33,\, 0.45,\, 0.55,\, 0.67,\, 0.89\}$, two Co at $z \in \{0.22,\, 0.77\}$, and one Ge at $z = 0.11$. The resulting structure is naturally layered along $c$, providing a plausible structural origin for the uniaxial anisotropy found below (Figure~\ref{fig:fe6co2ge_structure}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.65\textwidth]{fe6co2ge_gnome.png}
+\caption{Crystal structure of Fe$_6$Co$_2$Ge in the trigonal $P3m1$ phase. The oblique side view highlights the layered arrangement along the crystallographic $c$-axis, with Fe shown in bronze, Co in blue, and Ge in violet-grey. The atoms occupy special Wyckoff positions at distinct $z$-coordinates, forming Fe-rich layers separated by Co and Ge sites; this low-symmetry layered motif is consistent with the predicted uniaxial easy axis along $[001]$.}
+\label{fig:fe6co2ge_structure}
+\end{figure}
+
+\subsection{Structural Relaxation}
+\label{sec:fe6co2ge_relax}
+
+The geometry above is the unrelaxed GNoME entry, which was originally relaxed using GNoME's own ML interatomic potential rather than at the present DFT level of theory. We therefore perform a full variable-cell relaxation (\texttt{vc-relax}) at the same scalar-relativistic PBEsol / PSlibrary-USPP level used in the MAE workflow below, with $\texttt{ecutwfc} = 75$~Ry, $\texttt{ecutrho} = 600$~Ry, a $6\times6\times4$ $k$-mesh, and BFGS for both atomic positions and cell. Convergence is reached after 8 BFGS steps (9 SCF cycles), with the standard publication-grade criteria all satisfied: $|\Delta E| < 10^{-5}$~Ry, $|F| < 10^{-4}$~Ry/Bohr (final $5.1\times10^{-5}$), and $|P| < 0.1$~kbar (final $0.02$~kbar). The relaxation outcome is summarized in Table~\ref{tab:fe6co2ge_relax}.
+
+\begin{table}[htbp]
+\centering
+\caption{Fe$_6$Co$_2$Ge: as-screened GNoME geometry vs.\ DFT-relaxed geometry. The $P3m1$ symmetry and all uniaxial Wyckoff sites are preserved; the relaxation is dominated by a near-isotropic cell contraction of $\sim$2\,\% in linear dimensions.}
+\label{tab:fe6co2ge_relax}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Quantity & GNoME (as-screened) & DFT-relaxed & $\Delta$ \\
+\midrule
+$a = b$ (\AA)                            & 4.0267   & 3.9458  & $-2.01\%$ \\
+$c$ (\AA)                                & 7.4613   & 7.3180  & $-1.92\%$ \\
+$\gamma$ ($^\circ$)                      & 120      & 120     & --- \\
+Cell volume (\AA$^3$)                    & 104.77   & 98.67   & $-5.83\%$ \\
+Density (g/cm$^3$)                       & ---      & 8.84    & --- \\
+Total magnetization ($\mu_\text{B}$/atom) & 1.92    & 1.89    & $-1.7\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The relaxed cell preserves the $P3m1$ space group exactly: all nine atoms remain on Wyckoff $1a/1b/1c$ uniaxial sites at distinct $z$-coordinates, so the layered Fe / Co / Ge stacking along $c$ that motivates the uniaxial-anisotropy expectation is intact. The structural change is dominated by a near-isotropic $\sim$2\,\% contraction of the cell in all three directions, with no symmetry-breaking distortion of atomic positions. The magnetization is slightly suppressed in the relaxed cell ($-1.7\%$), consistent with the smaller volume tightening the Fe / Co $d$-bands. Because magnetocrystalline anisotropy in 3$d$ transition-metal systems is famously sensitive to lattice parameters, the MAE reported below is computed on this relaxed geometry; the difference from the as-screened value is substantial, as we show next.
+
+\subsection{Magnetocrystalline Anisotropy: Force Theorem versus Self-Consistent SOC}
+
+We compute the magnetocrystalline anisotropy energy (MAE) of Fe$_6$Co$_2$Ge using the magnetic force theorem~\cite{daalderop1995force}: starting from a converged scalar-relativistic FM charge density, we evaluate non-self-consistent band energies under spin--orbit coupling (SOC) for two magnetization directions and take the difference. The calculation is performed on the DFT-relaxed cell of Section~\ref{sec:fe6co2ge_relax}, and we converge it with respect to the force-theorem $k$-point sampling.
+
+The scalar-relativistic SCF reference uses $\texttt{ecutwfc} = 75$~Ry, $\texttt{ecutrho} = 600$~Ry, $\texttt{degauss} = 0.02$~Ry, Davidson diagonalization, scalar-relativistic ultrasoft PBEsol pseudopotentials, and an $8\times8\times6$ $k$-point mesh. The subsequent noncollinear-SOC NSCF runs ($\texttt{noncolin} = \texttt{lspinorb} = \texttt{true}$, fully relativistic ultrasoft PBEsol pseudopotentials, symmetry disabled) read this fixed charge density and are evaluated at progressively denser meshes---$8\times8\times6$, $12\times12\times8$, and $16\times16\times12$---with magnetization along $[001]$ (the $c$-axis) and along $[100]$ (in-plane).
+
+At the densest ($16\times16\times12$) mesh the band energies are
+\begin{align}
+E_\text{band}^{[100]} &= -1697.5517~\text{eV}, \\
+E_\text{band}^{[001]} &= -1697.5697~\text{eV},
+\end{align}
+yielding
+\begin{equation}
+\text{MAE} \;=\; E^{[100]} - E^{[001]} \;=\; +0.0180~\text{eV/cell} \;=\; 18.0~\text{meV/cell}.
+\end{equation}
+With the relaxed cell volume of $98.67$~\AA$^3$, the conversion is $1~\text{meV/cell} = 1.624~\text{MJ/m}^3$, so
+\begin{equation}
+\text{MAE} \;\approx\; 29.2~\text{MJ/m}^3.
+\end{equation}
+The value is converged in the force-theorem $k$-mesh to better than $0.04$~meV/cell (Table~\ref{tab:fe6co2ge_mae_conv}); the $12\times12\times8$ and $16\times16\times12$ results agree to within $0.0002$~meV/cell.
+
+\begin{table}[t]
+\centering
+\caption{Force-theorem MAE of relaxed Fe$_6$Co$_2$Ge as a function of the NSCF $k$-mesh, with the SCF charge density held fixed at $8\times8\times6$. The MAE is converged to $<0.04$~meV/cell, and the easy axis is $[001]$ throughout.}
+\label{tab:fe6co2ge_mae_conv}
+\begin{tabular}{lcc}
+\hline
+NSCF $k$-mesh & MAE (meV/cell) & MAE (MJ/m$^3$) \\
+\hline
+$8\times8\times6$    & $+18.04$ & $+29.30$ \\
+$12\times12\times8$  & $+18.01$ & $+29.25$ \\
+$16\times16\times12$ & $+18.01$ & $+29.25$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The force-theorem sign is uniaxial ($[001]$ below $[100]$, i.e.\ easy axis along $c$), and the magnitude is strikingly large: $29.2$~MJ/m$^3$ would be on the scale of SmCo$_5$ ($K_1 \approx 17.2$~MJ/m$^3$) and well above Nd$_2$Fe$_{14}$B ($K_1 \approx 4.9$~MJ/m$^3$)~\cite{coey2011hard,skomski2016anisotropy}. Such an anisotropy from a $3d$-only, light-element compound would be extraordinary---roughly an order of magnitude beyond the best known rare-earth-free $3d$ magnets---which motivated a direct cross-check rather than acceptance of the force-theorem number.
+
+We therefore recomputed the anisotropy self-consistently: two full noncollinear spin--orbit SCF calculations on the relaxed cell, with magnetization initialized along $[001]$ and $[100]$ on an identical $k$-mesh and smearing, taking the converged total-energy difference (the physically defined MAE). This yields a \emph{near-zero} anisotropy, $\lesssim 0.4$~MJ/m$^3$---two orders of magnitude below the force-theorem estimate, and small enough that its sign depends on whether the Helmholtz free energy or the internal energy is compared. The discrepancy is not a smearing artifact: the force-theorem value is essentially unchanged ($+18.0 \to +21.3$~meV/cell) between $\texttt{degauss}=0.02$ and $0.04$~Ry.
+
+Because the self-consistent total-energy difference is the physically defined MAE, and because the magnetic force theorem is known to overestimate the anisotropy when its frozen-charge approximation is stressed by states near the Fermi level, we treat the force-theorem value as an overestimate and the true anisotropy of Fe$_6$Co$_2$Ge as small and unconfirmed; we do not claim it as a hard magnet. We report the discrepancy in full because force-theorem ``scout'' anisotropies are widely used in high-throughput magnet screening, and this is a clean, reproducible example of their failure mode (Section~\ref{sec:discussion}).

@@ -1,0 +1,115 @@
+\section{Model and Training}
+\label{sec:model}
+
+\subsection{Architecture Overview}
+
+We train a periodic graph neural network with equivariant scalar and vector message passing, following the design paradigm introduced by PaiNN~\cite{schutt2021painn}. Crystal structures are represented as graphs with atoms as nodes and interatomic bonds within a radial cutoff as edges. The network maintains both rotation-invariant scalar features and rotation-equivariant vector features at each node, coupling them through gated message-passing layers with residual connections.
+
+The model uses 5 message-passing layers with scalar hidden dimension $H = 192$ and vector dimension $H_v = 64$, totaling 5.08 million trainable parameters. After message passing, the backbone produces a per-node scalar feature combining the updated scalar state and the vector norm. From these node features, two task-specific node projections feed the \emph{magnetic} and \emph{ordering} pathways, while the \emph{structural} pathway uses the backbone features directly. Each pathway is pooled to a graph-level vector and routed into dedicated output heads that predict the seven primary targets defined in Section~\ref{sec:dataset}: energy above hull, formation energy, band gap, magnetic ordering class, per-site moments, bulk magnetization, and transition temperature.
+
+\subsection{Equivariant Message Passing}
+
+Each equivariant residual layer maintains two feature sets per atom $i$: a scalar state $\mathbf{s}_i \in \mathbb{R}^{H}$ and a vector state $\vec{\mathbf{v}}_i \in \mathbb{R}^{3 \times H_v}$. A single edge MLP takes the scalar features of both endpoints together with the augmented edge feature vector $\mathbf{e}_{ij}$ (the Gaussian RBF concatenated with the raw distance and its reciprocal; see Section~\ref{sec:dataset}) and produces four quantities used to construct messages: a scalar message $\boldsymbol{\mu}_{ij}$, a scalar gate $\mathbf{g}^s_{ij}$, a vector gate $\mathbf{g}^v_{ij}$, and a directional scale $\boldsymbol{\delta}_{ij}$.
+
+The vector update couples source vectors and the unit direction $\hat{\mathbf{r}}_{ij}$ from target atom $i$ to source neighbor $j$ (computed with periodic-image offsets). Messages are averaged over the neighbor set, matching the implementation's degree-normalized aggregation:
+\begin{equation}
+\vec{\mathbf{v}}_i' \;=\; \vec{\mathbf{v}}_i \;+\; \frac{1}{|\mathcal{N}(i)|}\sum_{j \in \mathcal{N}(i)} \Bigl[\sigma\bigl(\mathbf{g}^v_{ij}\bigr) \odot \vec{\mathbf{v}}_j \;+\; \hat{\mathbf{r}}_{ij}\boldsymbol{\delta}_{ij}^{\mathsf{T}}\Bigr],
+\end{equation}
+where $\sigma$ is the sigmoid function. The scalar update aggregates the gated scalar message and is then mixed with the vector norm via a small node-level MLP $\psi$:
+\begin{equation}
+\mathbf{s}_i' \;=\; \mathbf{s}_i \;+\; \frac{1}{|\mathcal{N}(i)|}\sum_{j \in \mathcal{N}(i)} \sigma\bigl(\mathbf{g}^s_{ij}\bigr) \odot \boldsymbol{\mu}_{ij} \;+\; \psi\bigl(\mathbf{s}_i,\, \|\vec{\mathbf{v}}_i'\|\bigr).
+\end{equation}
+Residual connections, layer normalization, and dropout are applied at the standard places, and a small learned rescaling of $\vec{\mathbf{v}}_i'$ is also produced by $\psi$.
+
+\subsection{Multitask Readout Heads}
+
+The structural pathway uses the backbone node features directly. The magnetic and ordering pathways each apply a separate two-layer MLP to the backbone features. Each pathway is then pooled to a graph-level vector: the structural pathway uses mean$+$max pooling, while the magnetic and ordering pathways use mean$+$max$+$attention pooling with a learned attention gate.
+
+A dedicated per-atom head produces site moments $\hat{m}_k$, supervised directly wherever site-moment labels exist. For each graph with site moments $\{\hat{m}_k\}_{k=1}^{N}$, we then compute eight physically motivated per-graph statistics:
+\begin{itemize}
+  \item signed mean, $\mu = \tfrac{1}{N}\sum_k \hat{m}_k$;
+  \item absolute signed mean, $|\mu|$;
+  \item mean magnitude, $\bar{m} = \tfrac{1}{N}\sum_k |\hat{m}_k|$;
+  \item standard deviation, $\sigma = \sqrt{\tfrac{1}{N}\sum_k \hat{m}_k^2 \;-\; \mu^2}$;
+  \item maximum magnitude, $m_{\max} = \max_k |\hat{m}_k|$;
+  \item positive-site fraction, $f^{+} = \tfrac{1}{N}\sum_k \mathbf{1}\!\left[\hat{m}_k > 0.1\,\mu_\text{B}\right]$;
+  \item negative-site fraction, $f^{-} = \tfrac{1}{N}\sum_k \mathbf{1}\!\left[\hat{m}_k < -0.1\,\mu_\text{B}\right]$;
+  \item cancellation, $c = \bar{m} - |\mu|$.
+\end{itemize}
+The cancellation $c$ is zero when all site moments share a sign and grows as positive and negative contributions cancel in the signed sum---a compact indicator of FiM or AFM character. These eight statistics are concatenated with the pooled vectors as additional inputs to the crystal-level heads.
+
+The crystal-level heads consume the pooled vectors and the site statistics as follows:
+\begin{itemize}
+\item \textbf{Energy above hull, formation energy, band gap}: structural-pooled vector $\to$ MLP.
+\item \textbf{Is-magnetic} (auxiliary binary head): magnetic-pooled vector concatenated with site statistics $\to$ MLP.
+\item \textbf{Bulk magnetization}: a physics-grounded prior $|\text{signed mean}|$ of the predicted site moments is added to a learned residual MLP over structural-pooled, magnetic-pooled, and site-statistic features; the sum passes through softplus to enforce non-negativity.
+\item \textbf{Magnetic ordering}: ordering- and magnetic-pooled vectors concatenated with site statistics and the is-magnetic logit $\to$ 4-class softmax (NM/FM/FiM/AFM).
+\item \textbf{Transition temperature}: all three pooled vectors concatenated with site statistics $\to$ nonnegative scalar through a softplus output.
+\end{itemize}
+This routing encodes the physical relationship between local site moments, global magnetic state, and bulk magnetic properties.
+
+\subsection{Masked Multitask Loss}
+
+Each training sample carries labels for only a subset of targets. We apply per-task loss functions gated by boolean masks (per graph for crystal-level targets and per atom for site moments), so each sample contributes only to the losses for which it has ground-truth labels. Before uncertainty weighting, the total loss is a weighted sum over tasks:
+\begin{equation}
+\mathcal{L} \;=\; \sum_{t \in \mathcal{T}} w_t \cdot \frac{1}{|\mathcal{B}_t|} \sum_{i \in \mathcal{B}_t} \ell_t\bigl(\hat{y}_i^{(t)},\, y_i^{(t)}\bigr),
+\end{equation}
+where $\mathcal{T}$ is the set of tasks, $w_t$ a task-specific base weight, and $\mathcal{B}_t$ the subset of the current batch with valid labels for task $t$.
+
+Per-task losses are computed after standardizing regression targets using means and standard deviations fitted on the training split; metrics in Table~\ref{tab:test_metrics} are reported back in physical units. The per-task losses are:
+\begin{itemize}
+\item \textbf{Energy above hull, formation energy, band gap, magnetization, site moments, transition temperature}: Huber (smooth-$L_1$) loss.
+\item \textbf{Magnetic ordering}: class-weighted cross-entropy over four classes, with class weights inversely proportional to class frequency.
+\item \textbf{Is-magnetic}: binary cross-entropy with logits, using a positive-class weight computed from the training split.
+\item \textbf{Moment consistency} (self-consistency regularizer): Huber loss between the scalar magnetization output and the $|\text{signed mean}|$ of the predicted per-site moments.
+\end{itemize}
+
+Base loss weights for the reported model are: energy $1.0$, formation energy $0.5$, band gap $0.5$, magnetization $2.0$, site moments $1.0$, ordering $1.5$, is-magnetic $0.5$, transition temperature $0.25$, moment consistency $0.25$. In addition, the model learns per-task homoscedastic log-variances $s_t = \log \sigma_t^2$ that further reweight each loss as $w_t[\exp(-s_t)\ell_t + s_t]$, with $s_t$ clamped to $[-8, 8]$, following the uncertainty-weighting idea of Kendall et al.~\cite{kendall2018uncertainty}. This allows the relative trust of each task to be calibrated during training.
+
+\subsection{Training Setup}
+
+The processed graph dataset is split with a fixed random $80$/$10$/$10$ partition into $158{,}855$ training, $19{,}857$ validation, and $19{,}857$ test graphs. We train with AdamW (learning rate $2 \times 10^{-4}$, weight decay $10^{-5}$), batch size 64, and gradient clipping at norm $5.0$. The learning rate is reduced on plateau (\texttt{ReduceLROnPlateau}, factor $0.5$, patience 5 epochs) based on the validation loss. Training runs for up to 80 epochs with early stopping (patience 20 epochs); the reported checkpoint is selected by validation ordering macro-F1, with magnetization MAE and validation loss as secondary tie-breakers. The reported model was trained on a single A40-class GPU on the LUNARC cluster.
+
+\subsection{Test-Set Performance}
+
+Table~\ref{tab:test_metrics} summarizes test-set performance for the trained model. All numbers come from the held-out test split of the same fixed random partition used during training.
+
+\begin{table}[htbp]
+\centering
+\caption{Test-set metrics for the multitask model.}
+\label{tab:test_metrics}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Metric & Value \\
+\midrule
+Ordering accuracy (4-class)           & 0.8752 \\
+Ordering macro-F1                     & 0.6876 \\
+Magnetic vs.\ nonmagnetic accuracy    & 0.9426 \\
+Energy above hull MAE                 & 0.0395~eV/atom \\
+Formation energy MAE                  & 0.0670~eV/atom \\
+Band gap MAE                          & 0.2022~eV \\
+Magnetic moment MAE                   & 0.0529~$\mu_\text{B}$/atom \\
+Transition temperature MAE            & 63.34~K \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The regression errors are sufficiently small for screening-scale ranking and filtering, with the important caveat that transition-temperature supervision remains very sparse. The corresponding held-out parity plots for the two regression targets most directly used by the screening filters, energy above hull and magnetic moment, are shown in Figure~\ref{fig:regression_parity}. Points are individual test-set graphs with valid labels, and the diagonal marks exact agreement.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{test_regression_parity.pdf}
+\caption{Held-out test-set parity plots for energy above hull and magnetic moment. Points are individual test graphs with valid labels; the dashed diagonal denotes perfect agreement. Insets report MAE, RMSE, signed bias, $R^2$, and the number of labeled test points in each panel.}
+\label{fig:regression_parity}
+\end{figure}
+
+The model performs strongly on the magnetic-vs-nonmagnetic distinction (94.3\% accuracy). For the harder four-way ordering classification, NM is the strongest class (precision $96.5\%$, recall $94.2\%$), FM is solid (precision $81.2\%$, recall $82.3\%$), FiM is challenging (F1 $64.4\%$), and AFM is the hardest (F1 $33.6\%$), reflecting both the class imbalance and the limited AFM supervision signal. The corresponding row-normalized confusion matrix is shown in Figure~\ref{fig:ordering_confusion}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{ordering_confusion_matrix.pdf}
+\caption{Held-out test-set magnetic-ordering confusion matrix. Rows are normalized by the true class, and the smaller numbers in each cell give raw counts. Amber outlines mark reciprocal FM/FiM misclassifications, the main overlap between well-populated magnetic classes. The matrix also shows strong NM/FM recognition and weak AFM resolution due to limited AFM supervision.}
+\label{fig:ordering_confusion}
+\end{figure}
+
+\FloatBarrier

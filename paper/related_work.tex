@@ -1,0 +1,88 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Crystal Graph Neural Networks}
+
+Graph neural networks operating on periodic crystal structures have become a dominant paradigm for learning materials-property surrogates from atomic structure.
+\textbf{CGCNN}~\cite{xie2018cgcnn} introduced the crystal graph representation: atoms as nodes with elemental features, bonds as edges with Gaussian-expanded interatomic distances, and scalar property prediction via graph convolution followed by mean pooling.
+\textbf{MEGNet}~\cite{chen2019megnet} added an explicit global state vector updated at each message-passing step and a Set2Set readout, enabling conditioning on thermodynamic state variables.
+\textbf{ALIGNN}~\cite{choudhary2021alignn} introduced a line graph over bond--bond connections to encode bond angles explicitly, achieving strong performance across dozens of property targets spanning the JARVIS and Materials Project databases.
+
+A parallel line of work introduced directional and equivariant representations.
+\textbf{SchNet}~\cite{schutt2018schnet} pioneered continuous-filter convolutions in which edge weights are learned functions of interatomic distance, yielding smooth energy surfaces differentiable for force prediction.
+\textbf{DimeNet}~\cite{gasteiger2020dimenet} incorporated explicit bond angles via spherical Bessel functions and spherical harmonics in a directed message-passing framework.
+\textbf{PaiNN}~\cite{schutt2021painn} introduced the scalar-plus-vector equivariant architecture, maintaining both SE(3)-invariant scalar features and SE(3)-equivariant vector features per node, coupled through message passing---a design that enables tensorial property prediction while remaining computationally efficient. Our backbone follows this paradigm: each equivariant residual layer maintains scalar and vector states, with edge directions modulating vector messages and vector norms feeding back into scalar updates.
+
+More recent universal potentials have scaled crystal GNNs across the periodic table.
+\textbf{M3GNet} trained a universal interatomic potential on the Materials Project trajectory dataset ($\sim$187k structures), incorporating three-body angular interactions via spherical harmonics~\cite{chen2022m3gnet}.
+\textbf{CHGNet} regularizes node features to predict DFT magnetic moments as a proxy for local charge state, showing that magnetic-moment supervision improves the physical fidelity of learned representations~\cite{deng2023chgnet}. Of these models, CHGNet is the most closely related to ours: it predicts per-atom magnetic moments from crystal structure, but treats them as an auxiliary regularization target for energy and force prediction. Our model instead treats magnetic properties---ordering, site moments, bulk magnetization, and transition temperature---as primary prediction targets with dedicated readout heads and structured information routing between them.
+\textbf{MACE} unified the Atomic Cluster Expansion with equivariant message passing, enabling systematically improvable many-body representations~\cite{batatia2022mace,batatia2025mace2}. Our architecture uses a lighter-weight scalar/vector equivariant design rather than MACE's higher-order spherical-harmonic machinery, trading some representational completeness for easier integration of multiple magnetic readout tasks.
+
+\subsection{Multitask Learning for Crystal Properties}
+
+Multitask learning in crystal property prediction remains relatively underexplored.
+\textbf{MT-CGCNN}~\cite{sanyal2018mtcgcnn} extended CGCNN with a shared backbone and multiple output heads for formation energy, band gap, and Fermi energy, reporting up to 8\% error reduction from inductive transfer between correlated properties. However, MT-CGCNN was demonstrated on jointly labelled targets rather than arbitrary missing-label fusion across heterogeneous sources.
+\textbf{HydraGNN}~\cite{lyons2024hydragnn} introduced a multi-headed architecture predicting both graph-level (energy) and node-level (forces) properties, scaling across multiple GNN backends to large datasets.
+A multitask GNN for ferromagnetic systems~\cite{long2022multitask} addressed joint prediction of graph-level and atom-level magnetic properties, but was restricted to the FM subset.
+
+Our approach extends multitask crystal GNNs in two complementary ways. First, \textbf{masked multitask losses} let each training sample contribute only to the targets it actually carries, enabling fusion of heterogeneous sources (Materials Project, JARVIS, MAGNDATA, with NEMAD-derived $T_\text{c}$ hints) into a single training set without imputation. Second, \textbf{structured information routing}: site-level moment predictions are aggregated into physically motivated statistics (mean, standard deviation, max, positive/negative site fractions, cancellation) that feed as intermediate features into the ordering, magnetization, and transition-temperature heads. This design encodes the intuition that site-level magnetic structure is informative about crystal-level magnetic behavior.
+
+\subsection{Machine Learning for Magnetic Properties}
+
+\subsubsection[Curie and Neel Temperature Prediction]{Curie and N\'{e}el Temperature Prediction}
+
+Nelson and Sanvito~\cite{nelson2019tc} trained random-forest models on experimental Curie temperatures of $\sim$2{,}500 known ferromagnets using chemical composition alone as input, achieving errors on the order of 50--60~K. This established that composition encodes substantial $T_\text{c}$ information, but a composition-only approach cannot distinguish polymorphs or leverage structural motifs. Court and Cole~\cite{court2018tc} built an auto-generated database of 39{,}822 Curie and N\'{e}el temperature records via NLP extraction, which has become a widely used data source. Singh et al.~\cite{singh2023tc} added DFT-computed electronic-structure descriptors to $T_\text{c}$ prediction, validating on novel (Zr,Ce)Fe$_2$ compounds, while Belot et al.~\cite{belot2023tc} benchmarked several ML algorithms on large $T_\text{c}$ datasets and found random forests on composition-derived features to remain competitive. Complementary automated DFT workflows have targeted high-throughput $T_\text{c}$ prediction using magnetic energy differences or disordered-local-moment observables~\cite{baglama2024tc}, but these still require additional first-principles calculations for each candidate rather than a single learned structural screen.
+
+For two-dimensional magnets, Kabiraj et al.~\cite{kabiraj2020tc,kabiraj2022tc} developed an end-to-end DFT-to-Monte-Carlo pipeline computing exchange couplings and simulating $T_\text{c}$ for 786 2D materials, then trained deep networks on the simulated labels ($R^2 \sim 0.99$). Orang et al.~\cite{orang2025tc} showed that GNN-derived structural features improve composition-based $T_\text{c}$ prediction from $R^2 = 0.87$ to $0.91$, pointing toward the value of structure awareness.
+
+Our model predicts transition temperature directly from crystal structure via a dedicated regression head that receives structural, magnetic, and ordering-level pooled features together with site-moment statistics. By training on structure-matched experimental labels rather than simulated $T_\text{c}$ values, and by embedding $T_\text{c}$ prediction within a multitask framework that jointly learns stability and magnetic properties, our approach occupies a distinct point in the design space: structure-aware, 3D bulk, and grounded in experimental data.
+
+\subsubsection{Magnetic Ordering Classification}
+
+Merker et al.~\cite{merker2022ordering} used E(3)-equivariant neural networks to classify magnetic ordering (FM/FiM vs.\ AFM vs.\ NM) directly from atomic coordinates, reaching 77.8\% accuracy on transition-metal and rare-earth compounds. A recent structure-based ML approach~\cite{arxiv2025ordering} achieved 82.4\% accuracy on FM vs.\ FiM classification across 5{,}741 binary and ternary compounds using LightGBM with structural descriptors. Lu et al.~\cite{lu2022ordering} reached $\sim$90\% accuracy for 2D materials using random forests with SHAP-based interpretability. Our model performs four-class ordering classification (NM/FM/FiM/AFM), jointly informed by ordering-specific node projections and the aggregated site-moment statistics described above.
+
+\subsubsection{Magnetic Moment Prediction}
+
+Nguyen et al.~\cite{nguyen2023moment} benchmarked CGCNN, MEGNet, and random-forest models for predicting magnetic moments on the Materials Project, finding that random forests with $\sim$100 stochastic descriptors performed comparably to graph networks. Wines and Choudhary~\cite{wines2023moment} applied ALIGNN to predict local magnetic moments per atomic site in 2D van der Waals magnets. CHGNet~\cite{deng2023chgnet}, as already noted, predicts per-atom moments as an auxiliary target. Our model predicts per-site moments with a dedicated head, and the aggregated site statistics serve as intermediate features for crystal-level magnetic predictions.
+
+\subsection{Magnetic Materials Databases}
+
+Our unified dataset pipeline merges multiple public sources with complementary coverage.
+
+The \textbf{Materials Project}~\cite{jain2013mp} provides DFT-computed formation energies, band gaps, and magnetic moments for over 150{,}000 inorganic compounds. Systematic magnetic-ordering workflows~\cite{horton2019mp,frey2020mp} have computed over 27{,}000 unique orderings for more than 3{,}000 transition-metal oxides, but magnetic ground-state enumeration remains incomplete across the full database.
+
+\textbf{JARVIS-DFT}~\cite{choudhary2020jarvis} contains $\sim$40{,}000 3D materials with formation energies, band gaps, elastic constants, and magnetic moments, plus $\sim$1{,}000 2D materials.
+
+\textbf{MAGNDATA}~\cite{gallego2016magndata} on the Bilbao Crystallographic Server provides over 2{,}000 experimentally determined magnetic structures described under magnetic space groups, with detailed moment vectors and transition-temperature metadata where available. These entries are our highest-confidence source of structure-matched experimental magnetic labels.
+
+\textbf{NEMAD}~\cite{itani2025nemad} is a recent experiment-based database of 67{,}573 entries constructed by applying large language models to the magnetism literature. ML models trained on NEMAD reached 90\% accuracy on FM/AFM/NM classification and $T_\text{c}$ prediction with $R^2 = 0.87$. In our pipeline, many NEMAD records can only be aligned reliably at formula level rather than by exact crystal structure, so we use them as $T_\text{c}$/$T_\text{N}$ hint overlays where structure-matched labels are unavailable.
+
+The \textbf{NOVAMAG} database~\cite{nieves2019novamag} specifically targets permanent magnet development, containing theoretical and experimental data on magnetocrystalline anisotropy energy, exchange parameters, Curie temperature, and energy products for novel magnetic phases.
+
+Our pipeline implements structure-aware deduplication across these sources and explicitly distinguishes structure-matched labels (used as ground truth) from formula-level labels (used as hints).
+
+\subsection{Large-Scale Screening of Predicted Crystals}
+
+Merchant et al.~\cite{merchant2023gnome} introduced \textbf{GNoME} (Graph Networks for Materials Exploration), using GNN-based active learning to identify 2.2~million structures below the prior convex hull, with $\sim$381{,}000 entries remaining on the updated convex hull; 736 of the predicted structures were later matched to independently reported experimental structures. Critically, GNoME assumed ferromagnetic spin initialization with finite moments for the high-throughput DFT workflow---systematic exploration of magnetic ground states was computationally prohibitive at scale---so the magnetic properties of GNoME candidates are largely undetermined.
+
+Subsequent work has begun screening GNoME for specific functional applications. \textbf{Energy-GNoME}~\cite{deangelis2025energygnome} identified 13{,}057 thermoelectric, 4{,}259 perovskite photovoltaic, and 21{,}243 battery cathode candidates from the GNoME stable set using ML classifiers and regressors. Recent experimental work has also examined the magnetic properties of a single GNoME compound, MnFeCo$_4$Si$_2$, reporting soft ferromagnetism and $T_\text{c}=1039$~K~\cite{naganuma2026gnomemagnet}. To our knowledge, however, no published work has systematically screened GNoME for magnetic properties or permanent-magnet candidates; the present work fills this gap.
+
+\subsection{The Rare-Earth-Free Permanent Magnet Challenge}
+
+The search for rare-earth-free permanent magnets is motivated by the dominance of Nd$_2$Fe$_{14}$B (theoretical $(BH)_\text{max} \sim 512$~kJ/m$^3$, $T_\text{c} \sim 585$~K) and SmCo$_5$ ($T_\text{c} \sim 1000$~K) in high-performance applications, combined with the supply-chain concentration discussed in Section~\ref{sec:introduction}. Coey~\cite{coey2012magnetgap} characterized a persistent ``magnet gap'' between low-cost ferrites ($(BH)_\text{max} < 38$~kJ/m$^3$) and expensive rare-earth magnets ($(BH)_\text{max} > 200$~kJ/m$^3$), with no commercially viable material filling the intermediate range.
+
+\subsubsection{Computational Screening Campaigns}
+
+High-throughput computational searches have explored several structural families. Sanvito et al.~\cite{sanvito2017heusler} screened 236{,}115 Heusler prototypes with DFT, identifying 248 stable compounds and experimentally realizing two new magnets (Co$_2$MnTi and Mn$_2$PtPd). K\"{o}rner et al.~\cite{korner2016thmn12,korner2019thmn12} screened 1{,}280 ThMn$_{12}$-type phases for rare-earth-lean intermetallics, identifying promising NdFe$_{12}$X compounds. Vishina et al.~\cite{vishina2020,vishina2021} used high-throughput DFT with tailored search criteria, predicting Co$_3$Mn$_2$Ge as a permanent-magnet candidate ($K_1 = 1.44$~MJ/m$^3$, $T_\text{c} = 700$~K), though experimental synthesis showed reduced values due to site disorder. Khmelevskyi et al.~\cite{khmelevskyi2022} investigated Fe$_2$C and Mn$_2$(W/Mo)B$_4$ systems via a data-mining search.
+
+\subsubsection{ML-Accelerated Magnet Discovery}
+
+More recent work has integrated machine learning into the screening pipeline. Balasubramanian et al.~\cite{balasubramanian2022ml} used an ML-guided adaptive feedback framework combining ML screening, genetic algorithms, DFT, and experimental synthesis to discover and synthesize Fe$_3$CoB$_2$ ($K_1 = 1.2$~MJ/m$^3$, $J_s = 1.39$~T) within days. Halder et al.~\cite{halder2025mlmagnet} combined M3GNet structural relaxation with CGCNN screening to identify Fe$_6$CoB$_2$ from $\sim$48{,}000 FeCo-based ternary candidates, predicting exceptional properties ($K_1 = 1.76$~MJ/m$^3$, $M_s > 1.3$~T, $T_\text{c} > 600$~K). An Fe-Co-C screening~\cite{feco2024screening} used CGCNN over $\sim$1~million substitutional structures, identifying five metastable compounds with $J_s > 1.0$~T and $K_1 > 1.0$~MJ/m$^3$.
+
+\subsubsection[Fe-Co Systems and the Fe6Co2Ge Context]{Fe-Co Systems and the Fe$_6$Co$_2$Ge Context}
+
+Binary FeCo alloys have the highest known saturation magnetization among the transition metals ($\sim$2.45~T near equiatomic composition, $T_\text{c} \sim 1200$~K), but cubic bcc FeCo has negligible magnetocrystalline anisotropy. Strategies for inducing anisotropy include epitaxial tetragonal distortion~\cite{mao2017feco}, VN doping for bct stabilization~\cite{ener2019feco}, interstitial doping of Heusler phases~\cite{gao2019heusler}, and ternary alloying to break cubic symmetry. Co$_2$FeGe has been studied as a cubic half-metallic Heusler compound for spintronics~\cite{ahmad2021co2fege}; this is distinct from the low-symmetry trigonal Fe$_6$Co$_2$Ge structure identified here. To our knowledge, Fe$_6$Co$_2$Ge in the trigonal P3m1 structure has not previously been reported or studied for permanent-magnet applications.
+
+\subsubsection{Magnetic Anisotropy Calculation}
+
+Magnetocrystalline anisotropy energy (MAE) is often estimated via the magnetic force theorem~\cite{daalderop1995force}: band-energy differences between magnetization directions from non-self-consistent spin-orbit-coupling (SOC) calculations starting from a converged scalar-relativistic ground state. This approach is substantially faster than full self-consistent SOC total-energy differences and allows atom-resolved decomposition of anisotropy contributions. For 3$d$ transition-metal systems where SOC is weak, force-theorem and self-consistent approaches often agree well enough for screening, although final benchmark values still require convergence checks. We use the force theorem for first-pass MAE screening but find a striking counterexample (Section~\ref{sec:validation}) in which it overestimates the self-consistent anisotropy by two orders of magnitude, underscoring that force-theorem ``scout'' values require self-consistent cross-checks before they are reported as magnet figures of merit.

@@ -1,0 +1,61 @@
+&CONTROL
+  calculation       = 'nscf'
+  max_seconds       = 85000
+  prefix            = 'fe6co2ge_t2_n001_k08'
+  pseudo_dir        = './pseudo'
+  outdir            = './tmp/fe6co2ge_t2_n001_k08'
+  disk_io           = 'low'
+  verbosity         = 'high'
+/
+&SYSTEM
+  ibrav             = 0
+  nat               = 9
+  ntyp              = 3
+  input_dft         = 'pbesol'
+  ecutwfc           = 75
+  ecutrho           = 600
+  occupations       = 'smearing'
+  smearing          = 'mv'
+  degauss           = 0.02
+  noncolin          = .true.
+  lspinorb          = .true.
+  starting_spin_angle = .true.
+  starting_magnetization(1) = 0.60
+  starting_magnetization(2) = 0.55
+  starting_magnetization(3) = 0.00
+  angle1(1)         = 0.0
+  angle1(2)         = 0.0
+  angle1(3)         = 0.0
+  angle2(1)         = 0.0
+  angle2(2)         = 0.0
+  angle2(3)         = 0.0
+  lforcet           = .true.
+  nosym             = .true.
+  noinv             = .true.
+/
+&ELECTRONS
+  startingpot       = 'file'
+  startingwfc       = 'file'
+  diagonalization   = 'david'
+  diago_thr_init    = 1.0d-8
+/
+ATOMIC_SPECIES
+  Fe  55.845    Fe.rel-pbesol-spn-rrkjus_psl.1.0.0.UPF
+  Co  58.933195 Co.rel-pbesol-spn-rrkjus_psl.0.3.1.UPF
+  Ge  72.630    Ge.rel-pbesol-dn-rrkjus_psl.1.0.0.UPF
+CELL_PARAMETERS angstrom
+  3.945814424   0.000000006   0.000000000
+ -1.972906942   3.417235680   0.000005525
+  0.000000000   0.000011944   7.318027816
+ATOMIC_POSITIONS crystal
+  Fe   -0.0000007655   -0.0000015310   0.9953624688
+  Fe    0.0000005177    0.0000010353   0.3348651547
+  Fe    0.6666667020    0.3333344040   0.4490261684
+  Fe    0.3333334684    0.6666669368   0.5549564731
+  Fe   -0.0000001671   -0.0000003343   0.6681010063
+  Fe    0.3333323728    0.6666647456   0.8886253117
+  Co    0.3333335281    0.6666670561   0.2252484946
+  Co    0.6666655544    0.3333321088   0.7737908404
+  Ge    0.6666657893    0.3333325787   0.1100210819
+K_POINTS automatic
+  8 8 6   0 0 0

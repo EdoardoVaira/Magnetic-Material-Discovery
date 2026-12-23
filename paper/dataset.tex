@@ -1,0 +1,99 @@
+\section{Unified Magnetic Materials Dataset}
+\label{sec:dataset}
+
+\subsection{Overview}
+
+Training a multitask model for magnetic materials screening requires labels for thermodynamic stability, electronic structure, and magnetic properties, but no single public database provides all of these for the same set of structures. The Materials Project~\cite{jain2013mp,horton2019mp} offers broad DFT coverage of formation energies, band gaps, and calculated collinear magnetic orderings, but not systematic experimental transition temperatures. JARVIS-DFT~\cite{choudhary2020jarvis} covers a partially overlapping set of materials with independently computed properties. MAGNDATA~\cite{gallego2016magndata} provides experimentally determined magnetic structures and transition-temperature metadata where available; the public database contains more than 2{,}000 published magnetic structures, while our crawl retained the subset that passed parsing and size filters. NEMAD~\cite{itani2025nemad} is a recent experiment-based database of 67{,}573 magnetic-material entries, but most records do not provide atomic coordinates that can be used directly as graph inputs.
+
+Our pipeline addresses this heterogeneity by merging records from the three structural sources (Materials Project, JARVIS, MAGNDATA) with formula-level $T_\text{c}$/$T_\text{N}$ hints from NEMAD and similar tables. Structure-aware deduplication avoids redundant entries, and masked multitask losses let each record contribute only to the targets it actually has, without imputation.
+
+\subsection{Data Sources}
+
+\textbf{Materials Project.} We download summary records via the MP API, retaining structures with 1--40 sites. For each material, we extract the crystal structure, formula, number of sites, energy above hull, formation energy per atom, band gap, total magnetization, and magnetic ordering label (NM, FM, FiM, or AFM). We additionally query the magnetism endpoint to retrieve per-site magnetic moments (\texttt{magmoms}) where available. No restrictions on stability or theoretical status are applied at this stage; filtering is deferred to training configuration.
+
+\textbf{JARVIS-DFT.} We load the JARVIS \texttt{jdft\_3d} dataset ($\sim$40{,}000 3D materials), extracting crystal structures (from lattice matrices and fractional coordinates), formation energies, band gaps (\texttt{optb88vdw} functional), energy above hull, and total magnetic moments. JARVIS records do not carry magnetic ordering labels or per-site moments, so these fields remain masked after ingestion.
+
+\textbf{MAGNDATA.} We crawl the Bilbao Crystallographic Server's MAGNDATA database, downloading magnetic CIF (\texttt{mcif}) files and parsing transition temperatures from entry pages. Retained MAGNDATA entries provide experimentally determined magnetic structures with per-site moment vectors and an associated transition temperature. We \emph{infer} the magnetic ordering class from the site-moment pattern: if no site exceeds a $0.1~\mu_\text{B}$ threshold, the entry is labeled NM; if all significant moments share the same sign, FM; if moments of opposite sign are present with near-complete cancellation, AFM; with partial cancellation, FiM. The transition-temperature type is assigned as N\'{e}el for inferred AFM entries and Curie otherwise. These are our highest-confidence structure-matched experimental labels for transition temperature.
+
+\textbf{NEMAD and external Curie/N\'{e}el data.} We ingest formula-level transition-temperature tables from NEMAD, Court \& Cole~\cite{court2018tc}, and similar sources, loaded from CSV or JSON with auto-detected column formats. Because formula-level $T_\text{c}$/$T_\text{N}$ values cannot be reliably associated with a specific polymorph, they are attached as \emph{hint} metadata rather than ground-truth labels. The distinction between \texttt{transition\_temperature\_k} (structure-matched, used as training target) and \texttt{transition\_temperature\_hint\_k} (formula-matched, available as optional side supervision) is maintained throughout the pipeline. Values exceeding 2{,}000~K are discarded as likely extraction errors.
+
+\textbf{CIF + $T_\text{c}$ datasets.} The code also supports datasets that pair CIF structures directly with experimental transition temperatures, such as recent NEMAD--ICSD alignment workflows~\cite{schoener2026workflow}. Such records are loaded from CIF files and tagged with a \texttt{direct\_structure} match strategy. No separate CIF+$T_\text{c}$ source contributes primary rows to the public build summarized below unless supplied by the user.
+
+\subsection{Multi-Source Merging and Deduplication}
+
+Records from different sources frequently describe the same material, often with slightly different structural relaxations. Merging by formula alone would fail to distinguish polymorphs---a critical requirement since magnetic ordering, band gap, and stability can differ dramatically between crystal structures of the same composition.
+
+We implement structure-aware deduplication using pymatgen's \texttt{StructureMatcher} with tolerances of $0.1$~\AA{} for lattice and site distances and $2^\circ$ for angles. To make matching tractable for large datasets, we first bin records by a lightweight signature: (normalized formula, number of sites, discretized volume per atom, discretized lattice parameter ratios). Full structure matching is only attempted between records that fall into the same or neighboring bins.
+
+When two records match, the first structural representative is retained and fields are merged using a fill-missing strategy: existing labels are kept, and missing labels are filled from the incoming record. Source provenance is tracked via \texttt{source\_tags}, so downstream training can identify which sources contributed to each record. A separate exact-duplicate cleanup step uses a supervision-count/source-priority key only for records with identical serialized structures.
+
+\subsection{Label Cleaning}
+
+Several cleaning steps are applied after merging:
+
+\textbf{Contradictory transition-temperature removal.} Formula-matched $T_\text{c}$/$T_\text{N}$ hints are stripped from records where DFT indicates nonmagnetic ordering (ordering $=$ NM) or negligible moment ($|\text{moment\_per\_atom}| < 0.01~\mu_\text{B}$). These contradictions arise from formula-matching errors where the experimental $T_\text{c}$ belongs to a different polymorph or oxidation state.
+
+\textbf{$T_\text{c}$/$T_\text{N}$ type consistency.} Trusted transition-temperature labels are removed when the temperature type conflicts with the magnetic ordering: a N\'{e}el temperature on a ferromagnet, or a Curie temperature on an antiferromagnet.
+
+\textbf{Moment sign normalization.} During finalization, rows whose moment-per-atom equals $|\text{total\_magnetization}| / N_\text{sites}$ but whose total magnetization has the opposite sign convention are corrected so that the two fields remain internally consistent.
+
+\textbf{Exact duplicate collapse.} Records with identical structure dictionaries (by SHA-1 hash) that survived source merging---typically duplicate MP material IDs---are collapsed, keeping the record with the most supervision labels and merging any additional fields from the duplicate.
+
+\subsection{Class Balancing}
+
+Nonmagnetic materials outnumber magnetic ones in general-purpose databases. To prevent the ordering classifier from being overwhelmed by the NM class, we optionally cap the ratio of nonmagnetic to magnetic records. A record is classified as magnetic if its ordering label is FM, FiM, or AFM, or if its $|\text{moment\_per\_atom}|$ exceeds $0.1~\mu_\text{B}$. Excess nonmagnetic records are randomly subsampled to a configurable maximum ratio (default $2{:}1$ nonmagnetic-to-magnetic).
+
+\subsection{Crystal Graph Construction}
+
+Each crystal structure is converted to a periodic graph for use with PyTorch Geometric. Given a structure, we compute the neighbor list with periodic boundary conditions using a radial cutoff (default $5.0$~\AA). Atoms become nodes and interatomic bonds become directed edges.
+
+\subsubsection{Node Features}
+
+Each node carries two feature groups.
+
+\textbf{Scalar chemical features} (13 dimensions): normalized group number, normalized row number, Pauling electronegativity, atomic radius, metallic radius, valence-electron count, $d$-electron count, $f$-electron count, Mendeleev number, and a four-dimensional one-hot encoding of the electronic block ($s$/$p$/$d$/$f$). All features are scaled to approximately unit range.
+
+\textbf{Geometric environment features} (10 dimensions): for each atom we compute statistics over its local coordination environment---log-transformed neighbor count; mean, standard deviation, minimum, and maximum neighbor distances (normalized by cutoff); mean and standard deviation of neighbor atomic numbers (normalized by $Z = 118$); a coordination-geometry dipole norm (the asymmetry of the neighbor-shell direction distribution); and the Frobenius norm and determinant of the neighbor orientation tensor. These features encode the local structural environment without requiring explicit symmetry analysis.
+
+In addition, each node receives a learned embedding from a table indexed by atomic number (up to $Z = 118$). The chemical and geometric features are concatenated, passed through a two-layer MLP with layer normalization, and added to the atomic-number embedding to form the initial scalar node state.
+
+\subsubsection{Edge Features}
+
+Interatomic distances are expanded into a Gaussian radial basis (default $64$ Gaussians, linearly spaced from $0$ to the cutoff, width $0.5$~\AA), multiplied by a cosine envelope that smoothly decays to zero at the cutoff:
+\begin{equation}
+w(r) = \tfrac{1}{2}\left(\cos\left(\pi r / r_\text{cut}\right) + 1\right).
+\end{equation}
+At the model input, the RBF features are concatenated with the raw distance and its reciprocal, yielding a 66-dimensional edge feature vector. Edge direction vectors (Cartesian displacement from source to target, accounting for periodic-image offsets) are stored separately and consumed by the equivariant message-passing layers.
+
+\subsection{Masked Multitask Labels}
+
+Each graph carries target values and corresponding boolean masks for all prediction tasks (Table~\ref{tab:targets}). The masked loss formulation allows each record to contribute to exactly the targets it has reliable labels for, enabling effective use of the full heterogeneous dataset without imputation or label hallucination.
+
+\begin{table}[htbp]
+\centering
+\caption{Multitask prediction targets, label coverage in the full public build, and primary sources. MAGNDATA ordering labels are inferred from site-moment patterns rather than directly provided.}
+\label{tab:targets}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Target & Coverage in full build & Primary sources \\
+\midrule
+Energy above hull          & 99.77\% & MP, JARVIS \\
+Formation energy per atom  & 99.77\% & MP, JARVIS \\
+Band gap                   & 99.77\% & MP, JARVIS \\
+Magnetic moment per atom   & 99.37\% & MP, JARVIS \\
+Magnetic ordering class    & 83.27\% & MP (direct), MAGNDATA (inferred) \\
+Per-site moments           & 82.05\% & MP magnetism endpoint, MAGNDATA \\
+Transition temperature     & 0.24\%  & MAGNDATA \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A special case: MAGNDATA antiferromagnetic entries have their magnetization and site-moment masks set to false. MAGNDATA reports sublattice moments in a magnetic space-group convention that is not directly comparable to the $|\text{total\_magnetization}|/N$ convention used by the Materials Project and JARVIS, so including these as supervision would create conflicting signals.
+
+\subsection{Dataset Statistics}
+
+The full public build merges records into a unified dataset of $198{,}627$ materials, broken down by primary structural source as: Materials Project $164{,}946$ (83.0\%), JARVIS $33{,}224$ (16.7\%), and MAGNDATA $457$ (0.2\%). After graph construction with the $5.0$~\AA{} cutoff, $198{,}569$ crystal graphs are generated; $58$ structures are skipped because no neighbors fall within the cutoff. Formula-level $T_\text{c}$/$T_\text{N}$ hints from NEMAD and the Court \& Cole tables are attached to $6{,}757$ raw records as side metadata but are not counted as primary entries. In this build, the $477$ structure-matched transition-temperature labels originate from MAGNDATA entries, either as retained MAGNDATA rows or as labels merged into matching MP/JARVIS structures.
+
+The ordering-class distribution in the processed graph dataset is heavily skewed toward nonmagnetic materials: NM $99{,}624$ (50.2\%), FM $51{,}452$ (25.9\%), FiM $11{,}164$ (5.6\%), AFM $3{,}107$ (1.6\%), with the remaining $33{,}222$ graphs carrying no trainable ordering label. After optional NM:magnetic ratio capping, the training distribution is rebalanced. Label coverage varies sharply by target: energy and formation energy have near-complete coverage from DFT sources ($>99\%$), while structure-matched transition temperature reaches only $0.24\%$. This $T_\text{c}$ scarcity is the dominant data-side limitation of the present build.
+
+The processed dataset is stored as a PyTorch Geometric \texttt{InMemoryDataset}. Each record is converted to a \texttt{Data} object via the crystal graph builder, with all target values and masks attached as tensor attributes. The processed graphs are collated and saved to disk alongside metadata recording graph-construction parameters, label coverage, class counts, and any material IDs that were skipped. Processed files are cached with a filename that encodes the graph configuration (cutoff, number of radial basis functions, radial width, and feature version), so different graph hyperparameters produce separate cache files without overwriting each other.

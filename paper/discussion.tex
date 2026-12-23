@@ -1,0 +1,43 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the Model Gets Right}
+
+The model demonstrates strong performance on the magnetic-vs-nonmagnetic discrimination task (94.3\% accuracy). This is the most immediately useful capability for screening: rapidly identifying which candidate structures are magnetic at all, before the finer-grained classification of ordering type. Across all three DFT-validated candidates, the model correctly separated strongly magnetic compounds from the nonmagnetic state; the DFT magnetic--nonmagnetic energy gaps are hundreds of meV/atom.
+
+The FM/FiM distinction is harder, as expected. In the held-out test predictions, 361 FM samples are classified as FiM and 338 FiM samples as FM. This is physically reasonable: the boundary between FM and FiM is continuous in the space of site-moment configurations, and near the boundary, small errors in site-moment predictions can flip the inferred ordering. The VFe$_{15}$ case is instructive: the model predicted FiM, while DFT total energies show FM and FiM to be degenerate within 0.004~meV/atom. For screening, this is a low-severity failure mode: both labels identify a strongly magnetic material with complex local-moment structure.
+
+The regression tasks provide useful first-pass resolution. For ranking, the energy-above-hull MAE is 0.040~eV/atom, and the moment MAE is 0.053~$\mu_\text{B}$/atom. The DFT-validated moment predictions for Fe$_2$Co (2.56 predicted vs.\ 2.34 DFT), VFe$_{15}$ (2.29 predicted vs.\ 1.93 DFT), and Fe$_6$Co$_2$Ge (1.98 predicted vs.\ 1.92 DFT) show the model tends to overestimate moments slightly, but the ranking and scale are preserved.
+
+\subsection{Limitations}
+
+\textbf{Transition temperature coverage.} The most significant limitation is the scarcity of structure-matched transition temperature labels (0.24\% of the dataset, or approximately 480 records). In the public build used here, these labels originate from MAGNDATA entries, which are biased toward well-characterized magnetic materials and are not representative of the full GNoME screening distribution. The model's $T_\text{c}$ MAE of 63.34~K on the test set should therefore be interpreted cautiously. Predictions of $T_\text{c} > 400$~K for rare-earth-free candidates are useful prioritization signals, not validated transition temperatures.
+
+\textbf{Anisotropy is not predicted, and not confirmed for the lead candidate.} The GNN does not predict magnetocrystalline anisotropy; hard-magnet relevance in the screening funnel is assessed only by symmetry (non-cubic). For Fe$_6$Co$_2$Ge, a large force-theorem anisotropy is moreover \emph{not} reproduced by a matched self-consistent spin--orbit calculation (detailed below), so we report no validated anisotropy for any screened candidate.
+
+\textbf{AFM performance.} The model's AFM F1 score (33.6\%) is low. This reflects the small number of AFM training labels (3,107, or 1.6\%), the difficulty of distinguishing AFM from FiM in collinear spin representations, and the MAGNDATA convention issue (AFM sublattice moments in magnetic space group notation not directly comparable to MP/JARVIS conventions). Improving AFM prediction would require either a different representation of noncollinear and antiferromagnetic order, or targeted curation of AFM training data.
+
+\textbf{No synthetic or experimental verification.} While DFT provides a first-principles check of the model's magnetic predictions, the pipeline has not yet produced a synthesized and characterized compound. The Balasubramanian et al.~\cite{balasubramanian2022ml} and Halder et al.~\cite{halder2025mlmagnet} examples show that rapid ML$\to$DFT$\to$synthesis loops are feasible; closing this loop for a fully validated candidate is a natural next step.
+
+\subsection{Force-Theorem versus Self-Consistent Anisotropy}
+
+The Fe$_6$Co$_2$Ge anisotropy is a methodological pitfall worth documenting in full. We carried the calculation through three stages:
+\begin{enumerate}
+\item \textbf{Structural relaxation} (Section~\ref{sec:fe6co2ge_relax}). A full vc-relax confirmed $P3m1$ as a local minimum, with a near-isotropic $\sim$2\,\% cell contraction and all atoms remaining on uniaxial Wyckoff sites.
+\item \textbf{$k$-converged force theorem} (Section~\ref{sec:validation}). On the relaxed cell, the force-theorem anisotropy is $+18.0$~meV/cell ($29.2$~MJ/m$^3$), converged to within $0.04$~meV/cell across $8\times8\times6$, $12\times12\times8$, and $16\times16\times12$ NSCF meshes (Table~\ref{tab:fe6co2ge_mae_conv}) and robust between $\texttt{degauss}=0.02$ and $0.04$~Ry.
+\item \textbf{Self-consistent SOC cross-check.} Two full self-consistent spin--orbit total-energy calculations on the relaxed cell (magnetization along $[001]$ and $[100]$, identical $k$-mesh and smearing) give a near-zero anisotropy ($\lesssim 0.4$~MJ/m$^3$), with the sign depending on whether the free energy or internal energy is compared---two orders of magnitude below the force-theorem value.
+\end{enumerate}
+
+Because the self-consistent total-energy difference is the physically defined MAE, and because the force theorem is known to overestimate when its frozen-charge approximation is stressed by states near the Fermi level, we conclude that the true anisotropy is most likely small and we do \emph{not} claim Fe$_6$Co$_2$Ge as a hard magnet. A $\sim$30~MJ/m$^3$ anisotropy---exceeding SmCo$_5$---from a $3d$-only, light-element compound would in any case be physically extraordinary, roughly an order of magnitude beyond the best known rare-earth-free $3d$ magnets. We report the full discrepancy rather than the optimistic force-theorem number, as a reproducible cautionary example for ML-guided magnet screening, where force-theorem ``scout'' anisotropies are routinely used. A structure-specific $T_\text{c}$ (exchange couplings plus Monte Carlo) and experimental synthesis remain natural future steps for any candidate that survives this kind of validation.
+
+\subsection{Outlook}
+
+The pipeline demonstrated here is designed as a repeatable engine rather than a one-off search. Several extensions are natural:
+
+\textbf{DFT pre-training + $T_\text{c}$ fine-tuning.} Pre-train the backbone on the full DFT dataset (with its near-complete coverage), then fine-tune the magnetic and $T_\text{c}$ heads on the small structure-matched experimental dataset. This could substantially improve $T_\text{c}$ prediction by separating the representation learning problem (for which data is abundant) from the magnetic property learning problem (for which data is scarce).
+
+\textbf{Ensemble uncertainty quantification.} Training an ensemble of models with different random seeds would provide calibrated uncertainty estimates for screening predictions, helping prioritize which candidates to validate.
+
+\textbf{MACE foundation backbone.} Replacing the current scalar/vector PaiNN-style backbone with a pre-trained MACE-MP foundation model~\cite{batatia2025mace2} could improve stability predictions and transfer learning, at the cost of increased computational complexity.
+
+\textbf{Screening report as a resource.} The full screening predictions (554,054 structures with magnetic ordering, moment, stability, and $T_\text{c}$ estimates) could be released as a community resource, similar to Energy-GNoME~\cite{deangelis2025energygnome}, enabling other researchers to mine the public GNoME near-hull set for magnetic applications.

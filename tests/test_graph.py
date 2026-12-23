@@ -7,7 +7,7 @@ pytest.importorskip("pymatgen")
 
 from pymatgen.core import Lattice, Structure
 
-from dataset import CrystalGraphBuilder, GraphConfig
+from magnets.graph import CrystalGraphBuilder, GraphConfig
 
 
 def test_periodic_graph_builds_expected_neighbors() -> None:

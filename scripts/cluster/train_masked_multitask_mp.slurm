@@ -43,7 +43,7 @@ PREPROCESS_ONLY="${PREPROCESS_ONLY:-false}"
 mkdir -p "$REPO_DIR/logs"
 cd "$REPO_DIR"
 
-export PYTHONPATH=.
+export PYTHONPATH=src
 
 echo "Host: $(hostname)"
 echo "Python: $(python3 --version)"
@@ -57,7 +57,7 @@ if torch.cuda.is_available():
     print("device_name", torch.cuda.get_device_name(0))
 PY
 
-python3 train.py \
+python3 -m magnets.train \
   --dataset-root data \
   --raw-filename "$DATASET_FILE" \
   --output-dir "$OUTPUT_DIR" \

@@ -1,0 +1,30 @@
+Fe6Co2Ge — vc-relax converged structure (Tier 1)
+Source: validation/fe6co2ge_relax/vc_relax.out, job 3163032 (restart of 3155526)
+Converged 2026-05-26 11:47 CEST.
+Convergence: 9 SCF cycles, 8 BFGS steps.
+Criteria met: energy < 1e-5 Ry, force < 1e-4 Ry/Bohr, cell < 0.1 kbar.
+
+unit-cell volume = 665.88962 a.u.^3 = 98.67466 Ang^3
+density          = 8.84445 g/cm^3
+
+CELL_PARAMETERS (angstrom)
+   3.945814424   0.000000006   0.000000000
+  -1.972906942   3.417235680   0.000005525
+   0.000000000   0.000011944   7.318027816
+
+ATOMIC_POSITIONS (crystal)
+Fe              -0.0000007655       -0.0000015310        0.9953624688
+Fe               0.0000005177        0.0000010353        0.3348651547
+Fe               0.6666667020        0.3333344040        0.4490261684
+Fe               0.3333334684        0.6666669368        0.5549564731
+Fe              -0.0000001671       -0.0000003343        0.6681010063
+Fe               0.3333323728        0.6666647456        0.8886253117
+Co               0.3333335281        0.6666670561        0.2252484946
+Co               0.6666655544        0.3333321088        0.7737908404
+Ge               0.6666657893        0.3333325787        0.1100210819
+
+Final enthalpy: -2254.5766483363 Ry
+Total force: 5.1e-5 Ry/Bohr (target 1e-4 ✓)
+Pressure: 0.02 kbar (target 0.1 ✓)
+Final SCF magnetization: 17.01 Bohr mag/cell = 1.890 μB/atom
+Final SCF abs magnetization: 18.05 Bohr mag/cell = 2.006 μB/atom

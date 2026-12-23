@@ -31,7 +31,7 @@ if [ "$NUM_SHARDS" -gt 1 ]; then
   OUTPUT_DIR="${OUTPUT_DIR%/}/shard_${SHARD_INDEX}"
 fi
 
-export PYTHONPATH=.
+export PYTHONPATH=src
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-$SLURM_CPUS_PER_TASK}"
 export MKL_NUM_THREADS="${MKL_NUM_THREADS:-$SLURM_CPUS_PER_TASK}"
 export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-$SLURM_CPUS_PER_TASK}"
@@ -52,7 +52,7 @@ if torch.cuda.is_available():
 print("torch_num_threads", torch.get_num_threads())
 PY
 
-python3 screen.py \
+python3 -m magnets.screening.run \
   --run-dir "$RUN_DIR" \
   --summary-csv "$SUMMARY_CSV" \
   --cif-zip "$CIF_ZIP" \

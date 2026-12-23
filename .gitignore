@@ -1,14 +1,23 @@
+# Python
 __pycache__/
-.pytest_cache/
-.venv/
-.venv-chgnet/
-*.egg-info/
 *.pyc
-.DS_Store
-.claude/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv*/
+/build/
+/dist/
 
-data/raw/
-data/processed/
-runs/
+# OS / local tooling
+.DS_Store
+.claude/settings.local.json
+
+# Heavy or regenerable artifacts (inventory: docs/DATA.md)
+/data/
+/runs/
+/logs/
+
+# Quantum ESPRESSO scratch and pseudopotentials
 validation/**/tmp/
 validation/**/backups/
+validation/fe6co2ge_mae_qe/pseudo/

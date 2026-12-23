@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from screen import GNoMEPrediction, _build_shortlists, _is_rare_earth_free
+from magnets.screening.candidates import GNoMEPrediction, _build_shortlists, _is_rare_earth_free
 
 
 def _prediction(

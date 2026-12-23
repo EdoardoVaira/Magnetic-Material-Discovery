@@ -1,0 +1,74 @@
+\section{Predicted Magnetic Landscape of GNoME}
+\label{sec:screening}
+
+We apply the trained model to the public GNoME near-hull release snapshot available in our workflow, containing $554{,}054$ crystal structures with CIFs in the by-id archive~\cite{merchant2023gnome,deepmind2024gnomedata}. This screen is deliberately unfiltered by chemistry or unit-cell size: no magnetic-element preselection, no rare-earth preselection, and no $40$-site cutoff are applied. The resulting landscape therefore reflects the model's prediction over the full released near-hull candidate set used here, rather than over a manually enriched magnetic subset.
+
+All quantities in this section are model predictions, not DFT ground-truth labels. The purpose is twofold: first, to use the model as a fast map of where magnetic behavior may occur in the GNoME candidate space; second, to define transparent shortlists for the DFT validation in Section~\ref{sec:validation}. For each structure, the model outputs magnetic-ordering probabilities $(p_\mathrm{NM},p_\mathrm{FM},p_\mathrm{FiM},p_\mathrm{AFM})$, an is-magnetic probability, predicted moment per atom, per-site moments, predicted energy above hull and formation energy per atom, predicted band gap, and a transition-temperature estimate. Inference was parallelized over eight GPU shards; all $554{,}054$ rows produced successful predictions and no structures were skipped.
+
+\subsection{Ordering Census and Discovery Funnel}
+
+Figure~\ref{fig:landscape_census_funnel} summarizes the predicted magnetic landscape. The model classifies $370{,}501$ structures ($66.9\%$) as nonmagnetic, $118{,}369$ ($21.4\%$) as ferromagnetic, $58{,}509$ ($10.6\%$) as ferrimagnetic, and $6{,}675$ ($1.2\%$) as antiferromagnetic. Thus, even in a near-hull crystal-discovery set originally generated with scalable high-throughput assumptions, the predicted magnetic character is highly nonuniform: roughly one third of structures are predicted to be magnetically ordered, and a substantial fraction of those are not simply ferromagnetic.
+
+The same figure shows a strict cumulative funnel for permanent-magnet-relevant candidates. Starting from the full $554{,}054$-row release, the FM/FiM subset contains $176{,}878$ structures. Requiring high magnetic confidence ($p_\mathrm{mag}\ge 0.5$), predicted near-hull stability ($E_\mathrm{hull}\le 0.05$~eV/atom), rare-earth-free chemistry, metallicity, moment at least $1\,\mu_\mathrm{B}$/atom, and predicted $T_c\ge 300$~K leaves $319$ candidates. A final non-cubic symmetry filter leaves $285$ candidates. This last step is intentionally structural rather than energetic: after the Fe$_6$Co$_2$Ge force-theorem/SOC discrepancy discussed in Section~\ref{sec:validation}, we do not infer magnetocrystalline anisotropy directly from the GNN. Instead, non-cubic symmetry is used only as a necessary structural filter for candidates capable of supporting a uniaxial or lower-symmetry anisotropy term.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{landscape_fig1_census_funnel.pdf}
+\caption{Predicted magnetic landscape and cumulative screening funnel for the $554{,}054$-structure public GNoME near-hull release used in this work. (a) Predicted ordering census over the full unfiltered screen. (b) Strict cumulative funnel toward rare-earth-free, near-hull, metallic, high-moment, room-temperature, non-cubic candidates. The $319$ room-temperature stage is smaller than the standalone room-temperature-magnet-like count because every preceding filter in the funnel is also enforced.}
+\label{fig:landscape_census_funnel}
+\end{figure}
+
+\subsection{Chemical Enrichment}
+
+To identify which chemistries the model associates with magnetic behavior, we compute an element-wise enrichment factor,
+\[
+    \eta_X =
+    \frac{P(X\in\mathrm{composition}\mid \mathrm{predicted\ FM/FiM})}
+         {P(X\in\mathrm{composition}\mid \mathrm{all\ screened})}.
+\]
+An enrichment factor greater than one means that an element appears more frequently in predicted FM/FiM candidates than in the full GNoME near-hull release. Figure~\ref{fig:landscape_enrichment} recovers the expected transition-metal signal: Mn, Fe, Cr, Co, and V are strongly enriched, while many simple $s$-$p$ elements and late noble metals are depleted. The heatmap also shows that rare-earth-containing and actinide-containing compounds are strongly enriched in the raw magnetic landscape; this is why the downstream shortlist explicitly separates the scientific magnetic landscape from the rare-earth-free, non-radioactive, lower-cost candidate pool.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{landscape_fig2_periodic_enrichment.pdf}
+\caption{Element enrichment in predicted FM/FiM candidates relative to the full $554{,}054$-structure GNoME near-hull release. Values above $1\times$ indicate elements that are over-represented in predicted FM/FiM compounds; values below $1\times$ indicate depletion.}
+\label{fig:landscape_enrichment}
+\end{figure}
+
+\subsection{Structural and Local-Moment Trends}
+
+The predicted ordering distribution also varies systematically with structure. Figure~\ref{fig:landscape_symmetry} groups the screen by crystal system. The nonmagnetic class remains dominant in every system, but the FM/FiM fraction is not uniform: trigonal and triclinic structures have the largest FM shares in this snapshot, while AFM predictions remain rare across all systems. These trends should be interpreted as model-derived design signals rather than symmetry rules, because the training labels inherit the usual biases of high-throughput magnetic calculations.
+
+The same figure uses the per-site moment head to summarize local-moment texture through the cancellation metric
+\[
+    C = \langle |m_i| \rangle - |m_\mathrm{bulk}|.
+\]
+Small $C$ indicates nearly parallel local moments, while larger $C$ indicates compensation among sites. The predicted FM class has a median cancellation close to zero, while FiM and AFM predictions show larger cancellation, consistent with the intended physical meaning of the ordering labels. This is a useful internal consistency check on the multitask model: the ordering head and site-moment head encode compatible magnetic patterns.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{landscape_fig3_symmetry_texture.pdf}
+\caption{Structure and local-moment trends in the predicted GNoME magnetic landscape. (a) Predicted ordering fractions by crystal system. (b) Site-moment cancellation metric, $\langle |m_i| \rangle-|m_\mathrm{bulk}|$, for FM, FiM, and AFM predictions.}
+\label{fig:landscape_symmetry}
+\end{figure}
+
+\subsection{Candidate Selection}
+
+For practical candidate selection we combine stability, moment, transition temperature, chemistry, and symmetry. Figure~\ref{fig:landscape_pareto} plots predicted moment against predicted energy above hull. The full predicted FM/FiM population (with $E_\mathrm{hull}\le 0.1$~eV/atom) is shown as a grey density, and the rare-earth-free, anisotropy-capable, near-hull pool is overlaid as points colored by predicted $T_c$. This view makes the screening role of the model explicit: it is not selecting a single compound from one scalar score, but exposing tradeoffs between stability, magnetization, transition temperature, and elemental criticality.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{landscape_fig4_pareto.pdf}
+\caption{Predicted stability--moment--$T_c$ landscape for FM/FiM GNoME candidates. The grey density shows all predicted FM/FiM structures with $E_\mathrm{hull}\le 0.1$~eV/atom; colored points are the rare-earth-free, anisotropy-capable, near-hull, high-moment pool, colored by predicted $T_c$. The dotted line marks the $1\,\mu_\mathrm{B}$/atom moment threshold.}
+\label{fig:landscape_pareto}
+\end{figure}
+
+Table~\ref{tab:landscape_top_refree} lists the top rare-earth-free candidates from this pool after excluding radioactive elements and prioritizing noble-metal-free chemistry, high predicted moment, and high predicted transition temperature. The table is intended as a resource table rather than a claim of confirmed ground-state properties. The DFT results in Section~\ref{sec:validation} validate selected entries from this landscape and also illustrate why predicted magnetic promise must be separated from final anisotropy claims.
+
+\begin{table}[htbp]
+\centering
+\caption{Top rare-earth-free, non-radioactive, near-hull, metallic, high-moment, room-temperature, non-cubic candidates from the predicted GNoME magnetic landscape. Values are model predictions. Candidates are sorted by noble-metal-free status, predicted moment, and predicted transition temperature.}
+\label{tab:landscape_top_refree}
+\small
+\resizebox{\textwidth}{!}{\input{tables/landscape_top_refree}}
+\end{table}

@@ -7,7 +7,7 @@ pytest.importorskip("torch_geometric")
 
 from torch_geometric.data import Batch, Data
 
-from model import MagNet, ModelConfig
+from magnets.model import MagNet, ModelConfig
 
 
 def test_magnet_returns_all_heads() -> None:
