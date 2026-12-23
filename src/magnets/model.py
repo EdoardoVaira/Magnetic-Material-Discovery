@@ -8,8 +8,7 @@ from torch import nn
 from torch.nn import functional as F
 from torch_geometric.nn import AttentionalAggregation, global_max_pool, global_mean_pool
 
-from dataset import NODE_GEOMETRY_FEATURE_DIM, NODE_SCALAR_FEATURE_DIM
-
+from magnets.graph import NODE_GEOMETRY_FEATURE_DIM, NODE_SCALAR_FEATURE_DIM
 
 SITE_STAT_DIM = 8
 

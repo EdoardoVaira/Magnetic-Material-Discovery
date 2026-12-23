@@ -1,222 +1,104 @@
 # Magnetic Material Discovery
 
-End-to-end magnetic materials discovery from crystal structures:
+<img alt="Rendered lattice of Fe6Co2Ge, with arrows showing parallel magnetic moments" src="docs/assets/hero-light.webp">
 
-- build a unified magnetic dataset
-- train a multitask crystal GNN
-- screen large candidate sets such as GNoME
-- validate the best hits with DFT
+**A neural network that reads a crystal structure and predicts its magnetism, used to map 554,054 candidate
+materials and checked with quantum-mechanical calculations.**
 
-This repo is the working codebase behind that pipeline. It is focused on magnetic ordering, magnetic moment, stability, and follow-up anisotropy checks for rare-earth-free permanent-magnet candidates.
+The strongest permanent magnets depend on rare-earth elements with a fragile supply chain. The space of possible
+alternatives is far too large to simulate one by one. This project uses machine learning to search it quickly,
+then spends expensive first-principles calculations only on the most promising candidates.
 
-![Model pipeline overview](image.png)
+[Paper draft (PDF)](paper/main.pdf) · [How it works](#how-it-works) · [Results](#results) · [Quick start](#quick-start) · [Repository](#repository)
 
-The diagram above shows the core screening loop in this repo: crystal structure in, multitask magnetic and stability predictions out.
+## How it works
 
-## What This Project Does
+<img alt="A crystal structure enters a five-layer equivariant network, which predicts seven properties. Applied to 554,054 GNoME structures, it predicts 370,501 nonmagnetic, 118,369 ferromagnetic, 58,509 ferrimagnetic and 6,675 antiferromagnetic." src="docs/assets/overview-light.png">
 
-The project combines fast ML screening with slower first-principles validation:
+1. **Unify the data.** Materials Project, JARVIS and MAGNDATA are merged into 198,569 crystal graphs, with
+   duplicates matched by structure.
+2. **Learn from partial labels.** One equivariant graph network predicts seven targets. Each material
+   contributes only to the targets it has labels for.
+3. **Screen at scale.** The model maps the public GNoME near-hull release, and a strict filter reduces it to
+   285 candidates that are rare-earth-free, metallic and non-cubic, and predicted to be near-stable and
+   magnetic above room temperature.
+4. **Check with DFT.** Selected candidates go through Quantum ESPRESSO.
 
-1. merge public crystal and magnetic-property sources into one masked multitask dataset
-2. train a periodic graph neural network on magnetic and stability targets
-3. run the trained model over large candidate structure sets
-4. take the best candidates into DFT for physical validation
+## Results
 
-The target use case is simple:
+**Model**, on 19,857 held-out materials:
 
-- use ML to search huge structure spaces quickly
-- use DFT only on a small shortlist
-- identify materials that look like real magnetic or permanent-magnet candidates
+| Magnetic or not | Ordering (4 classes) | Energy above hull | Magnetic moment |
+|:---:|:---:|:---:|:---:|
+| **94.3%** accuracy | **87.5%** accuracy, 0.69 macro-F1 | **0.040** eV/atom MAE | **0.053** μB/atom MAE |
 
-## Current Highlight
+**DFT checks**, moments in μB/atom:
 
-The main validated example in this repo right now is `Fe6Co2Ge`.
+| Candidate | Predicted | DFT | Predicted moment | DFT moment |
+|---|---|---|:---:|:---:|
+| Fe₂Co | Ferromagnetic | Ferromagnetic | 2.56 | 2.34 |
+| VFe₁₅ | Ferrimagnetic | Ferrimagnetic moments; energies too close to call | 2.29 | 1.93 |
+| Fe₆Co₂Ge | Ferromagnetic | Ferromagnetic | 1.98 | 1.92 |
 
-Current first-pass story:
+> [!IMPORTANT]
+> **No hard magnet has been confirmed.** A quick force-theorem estimate gave Fe₆Co₂Ge an anisotropy larger than
+> SmCo₅, but the [paper draft](paper/main.pdf) reports that a self-consistent calculation found almost none.
 
-- the GNN predicts `Fe6Co2Ge` as a strong `FM` candidate
-- simple DFT confirms `FM` is clearly favored over `NM`
-- a first-pass SOC force-theorem calculation gives a large positive anisotropy with easy axis along `[001]`
+Antiferromagnets (F1 0.34) and transition temperatures (63 K MAE, very few labels) are the model's weak spots.
 
-The current frozen result note is:
+## Quick start
 
-- [`validation/fe6co2ge_mae_qe/Fe6Co2Ge_result_summary_2026-03-27.md`](validation/fe6co2ge_mae_qe/Fe6Co2Ge_result_summary_2026-03-27.md)
-
-This should be treated as an exciting candidate result, not as a final publication-grade claim without tighter verification.
-
-## Repository Layout
-
-Core project files:
-
-- [`dataset.py`](dataset.py)
-  Unified dataset builder and dataset definitions.
-- [`model.py`](model.py)
-  Multitask periodic GNN for scalar and magnetic outputs.
-- [`train.py`](train.py)
-  Main training entrypoint.
-- [`screen.py`](screen.py)
-  Screening utilities for running trained checkpoints on candidate crystal sets.
-
-Supporting project areas:
-
-- [`scripts/cluster/`](scripts/cluster/)
-  Slurm helpers and QE cluster utilities.
-- [`tests/`](tests/)
-  Unit tests for dataset, graph building, model, training, and screening utilities.
-- [`validation/`](validation/)
-  DFT inputs, validation notes, and candidate-specific follow-up runs.
-
-## Main Targets
-
-The current dataset / model path supports these crystal-level targets:
-
-- `energy_above_hull`
-- `formation_energy_per_atom`
-- `band_gap`
-- `moment_per_atom`
-- `ordering` as `NM / FM / FiM / AFM`
-- `site_moments`
-
-Temperature handling is more conservative:
-
-- `transition_temperature_k`
-  Only for trusted structure-matched labels.
-- `transition_temperature_hint_k`
-  Formula-level hint metadata, not default ground truth.
-
-## Data Sources
-
-The unified dataset pipeline can merge or download from:
-
-- Materials Project
-- JARVIS
-- NEMAD
-- MAGNDATA
-- structure-resolved CIF plus `Tc/TN` labels when available
-
-It also supports:
-
-- structure-aware deduplication across sources
-- formula-level `Tc/TN` hint overlays
-- loading existing JSONL dumps instead of redownloading everything
-
-## Install
-
-Install `torch` and `torch-geometric` in the way your machine requires, then:
+Needs [uv](https://docs.astral.sh/uv/). Tested on Python 3.13.
 
 ```bash
-pip install -e ".[dev]"
+git clone https://github.com/EdoardoVaira/Magnetic-Material-Discovery.git
+cd Magnetic-Material-Discovery
+make setup
+make test
+source .venv/bin/activate
 ```
 
-If you want to download Materials Project data:
+Build the dataset, train, and screen:
 
 ```bash
-export MP_API_KEY=...
-```
+export MP_API_KEY=...   # free key from materialsproject.org
+python -m magnets.data.build --output data/raw/magnetic_unified.jsonl
 
-## Quick Start
+python -m magnets.train --raw-filename magnetic_unified.jsonl --output-dir runs/my_model
 
-### 1. Build the unified dataset
-
-```bash
-python3 dataset.py \
-  --output data/raw/magnetic_unified.jsonl \
-  --num-chunks 120 \
-  --chunk-size 500 \
-  --max-sites 40
-```
-
-A fuller public build can look like:
-
-```bash
-python3 dataset.py \
-  --output data/raw/magnetic_unified_full.jsonl \
-  --manifest data/raw/magnetic_unified_full.manifest.json \
-  --full-mp \
-  --max-sites 40 \
-  --download-all-public-sources \
-  --jarvis-download-dir data/raw/sources \
-  --nemad-download-dir data/raw/sources \
-  --magndata-dir data/raw/sources/magndata \
-  --magndata-max-entries 1000 \
-  --curie-csv data/raw/sources/court_cole_curie.csv data/raw/sources/nemad_curie.csv \
-  --neel-csv data/raw/sources/court_cole_neel.csv data/raw/sources/nemad_neel.csv \
-  --magnetic-csv data/raw/sources/nemad_magnetic.csv
-```
-
-### 2. Train the model
-
-```bash
-python3 train.py \
-  --dataset-root data \
-  --raw-filename magnetic_unified.jsonl \
-  --output-dir runs/magnetic_model
-```
-
-The trainer uses masked multitask losses, so each record can contribute only to the targets it actually has.
-
-### 3. Screen candidate structures
-
-```bash
-python3 screen.py \
-  --run-dir runs/magnetic_model \
+python -m magnets.screening.run \
+  --run-dir runs/my_model \
   --summary-csv data/gnome/stable_materials_summary.csv \
   --cif-zip data/gnome/by_id.zip \
-  --output-dir runs/gnome_screen
+  --output-dir runs/my_screen
 ```
 
-The screening outputs can include:
-
-- hull / formation energy predictions
-- band gap
-- magnetic moment
-- site moments
-- ordering probabilities
-- transition temperature predictions if that head is present
-
-## Cluster / DFT Workflow
-
-Relevant cluster helpers:
-
-- [`scripts/cluster/train_masked_multitask_mp.slurm`](scripts/cluster/train_masked_multitask_mp.slurm)
-- [`scripts/cluster/screen_gnome_masked.slurm`](scripts/cluster/screen_gnome_masked.slurm)
-- [`scripts/cluster/qe_pw.slurm`](scripts/cluster/qe_pw.slurm)
-- [`scripts/cluster/qe_prepare_force_theorem_state.sh`](scripts/cluster/qe_prepare_force_theorem_state.sh)
-- [`scripts/cluster/qe_clone_restart_state.sh`](scripts/cluster/qe_clone_restart_state.sh)
-
-The DFT validation history and candidate-specific inputs are kept under [`validation/`](validation/).
-
-Useful notes:
-
-- [`validation/DFT_validation_summary.md`](validation/DFT_validation_summary.md)
-- [`validation/fe6co2ge_mae_qe/Fe6Co2Ge_result_summary_2026-03-27.md`](validation/fe6co2ge_mae_qe/Fe6Co2Ge_result_summary_2026-03-27.md)
-
-## Tests
+The dataset, trained checkpoint and GNoME files are too large for git. The commands above use default settings.
+The published model was trained with:
 
 ```bash
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q
+python -m magnets.train \
+  --raw-filename magnetic_unified.jsonl \
+  --output-dir runs/reproduce_v2 \
+  --batch-size 64 --patience 20 \
+  --selection-metric ordering_macro_f1_then_magnetization \
+  --uncertainty-weighting \
+  --magnetic-loss-weight 0.5 --moment-consistency-loss-weight 0.25
 ```
 
-## What Is Not In Git
+## Repository
 
-Large generated artifacts are intentionally ignored:
+```text
+src/magnets/      dataset, graph, model, training and screening code
+tests/            unit tests
+scripts/          cluster jobs and figure scripts
+validation/       DFT inputs and outputs, one folder per case
+paper/            current draft (PDF)
+docs/             figures and slides
+```
 
-- `data/raw/`
-- `data/processed/`
-- `runs/`
-- QE `tmp/` and backup directories under `validation/`
+This is work in progress. The paper is a draft and results may change.
 
-This keeps the repo small and suitable for a private code snapshot while leaving heavyweight data and cluster artifacts outside git.
+## Citation
 
-## Project Status
-
-This is an active research codebase, not a polished library release.
-
-Current direction:
-
-- keep one unified dataset path
-- keep one main model/training path
-- use screening to produce high-value magnetic candidates
-- use DFT only for the shortlist
-
-The immediate scientific goal is to turn the ML + DFT pipeline into a repeatable engine for identifying strong rare-earth-free magnetic materials, with `Fe6Co2Ge` as the current lead example.
+Citation metadata is in [CITATION.cff](CITATION.cff). Released under the [MIT license](LICENSE).

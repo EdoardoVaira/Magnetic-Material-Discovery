@@ -11,21 +11,21 @@ pytest.importorskip("torch_geometric")
 
 from pymatgen.core import Lattice, Structure
 
-from dataset import (
-    CrystalGraphBuilder,
-    CrystalMaskedMagneticDataset,
-    GraphConfig,
-    _parse_magndata_entry,
-    finalize_records,
+from magnets.data.datasets import CrystalMaskedMagneticDataset
+from magnets.data.merge import finalize_records, merge_records
+from magnets.data.records import (
     MaterialsProjectRecord,
+    infer_ordering_from_site_moments,
+    normalize_formula,
+)
+from magnets.data.sources import _parse_magndata_entry
+from magnets.data.temperatures import (
     TransitionTemperatureObservation,
     clean_transition_temperatures,
     enrich_with_transition_temperatures,
-    infer_ordering_from_site_moments,
     load_curie_neel_lookup,
-    merge_records,
-    normalize_formula,
 )
+from magnets.graph import CrystalGraphBuilder, GraphConfig
 
 
 def _make_record(

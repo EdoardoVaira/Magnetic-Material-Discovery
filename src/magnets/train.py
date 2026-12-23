@@ -12,15 +12,11 @@ from torch.nn import functional as F
 from torch.utils.data import Subset, WeightedRandomSampler
 from torch_geometric.loader import DataLoader
 
-from dataset import (
-    CrystalMaskedMagneticDataset,
-    GraphConfig,
-    MAGNETIC_ORDERING_CLASSES,
-    ensure_parent_dir,
-    resolve_device,
-    seed_everything,
-)
-from model import MagNet, ModelConfig
+from magnets.data.datasets import CrystalMaskedMagneticDataset
+from magnets.data.records import MAGNETIC_ORDERING_CLASSES
+from magnets.graph import GraphConfig
+from magnets.model import MagNet, ModelConfig
+from magnets.utils import ensure_parent_dir, resolve_device, seed_everything
 
 
 @dataclass(frozen=True)

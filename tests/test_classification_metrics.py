@@ -4,7 +4,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from train import summarize_classification
+from magnets.train import summarize_classification
 
 
 def test_classification_summary_builds_confusion_and_macro_f1() -> None:

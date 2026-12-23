@@ -7,7 +7,7 @@ pytest.importorskip("plotly")
 
 from pymatgen.core import Lattice, Structure
 
-from screen import create_crystal_figure
+from magnets.screening.visualization import create_crystal_figure
 
 
 def test_create_crystal_figure_includes_atoms_and_unit_cell() -> None:
