@@ -40,11 +40,14 @@ then spends expensive first-principles calculations only on the most promising c
 | VFe₁₅ | Ferrimagnetic | Ferrimagnetic moments; energies too close to call | 2.29 | 1.93 |
 | Fe₆Co₂Ge | Ferromagnetic | Ferromagnetic | 1.98 | 1.92 |
 
-> [!IMPORTANT]
-> **No hard magnet has been confirmed.** A quick force-theorem estimate gave Fe₆Co₂Ge an anisotropy larger than
-> SmCo₅, but the [paper draft](paper/main.pdf) reports that a self-consistent calculation found almost none.
+**A cautionary result.** A good permanent magnet also needs strong magnetic anisotropy, which locks its
+magnetization in one direction. For Fe₆Co₂Ge, the fast method common in materials screening (the force theorem)
+predicted 29 MJ/m³, more than SmCo₅, one of the strongest rare-earth magnets. A full self-consistent calculation
+gave almost zero. With the two methods this far apart, Fe₆Co₂Ge is a confirmed ferromagnet but not a confirmed
+permanent magnet, and it shows why fast estimates need checking. Details are in the [paper draft](paper/main.pdf).
 
-Antiferromagnets (F1 0.34) and transition temperatures (63 K MAE, very few labels) are the model's weak spots.
+**Limitations.** The model is weakest on antiferromagnets (F1 0.34), and its transition temperatures (63 K mean
+error) are rough because few measured values exist to train on.
 
 ## Quick start
 
