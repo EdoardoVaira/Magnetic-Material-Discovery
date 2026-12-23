@@ -27,5 +27,8 @@ validation/fe6co2ge_mae_qe/pseudo/
 /paper/*
 !/paper/main.pdf
 /docs/assets/*-dark.*
+/docs/slides/
+/scripts/figures/slides/
+.latest_*jobid
 *.md
 !/README.md

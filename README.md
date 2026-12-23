@@ -97,7 +97,7 @@ tests/            unit tests
 scripts/          cluster jobs and figure scripts
 validation/       DFT inputs and outputs, one folder per case
 paper/            current draft (PDF)
-docs/             figures and slides
+docs/             README figures
 ```
 
 This is work in progress. The paper is a draft and results may change.
