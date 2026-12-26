@@ -1,6 +1,6 @@
 # Magnetic Material Discovery
 
-<img alt="Rendered lattice of Fe6Co2Ge, with arrows showing parallel magnetic moments" src="docs/assets/hero-light.webp">
+<img alt="The magnetic field of a dipole, cut open: nested glowing sheets that meet at the magnet in the centre" src="docs/assets/hero.webp">
 
 **A neural network that reads a crystal structure and predicts its magnetism, used to map 554,054 candidate
 materials and checked with quantum-mechanical calculations.**
@@ -13,7 +13,7 @@ then spends expensive first-principles calculations only on the most promising c
 
 ## How it works
 
-<img alt="A crystal structure enters a five-layer equivariant network, which predicts seven properties. Applied to 554,054 GNoME structures, it predicts 370,501 nonmagnetic, 118,369 ferromagnetic, 58,509 ferrimagnetic and 6,675 antiferromagnetic." src="docs/assets/overview-light.png">
+<img alt="Training data from Materials Project, JARVIS and MAGNDATA feeds one equivariant graph network. It turns a crystal structure into atoms and neighbours, runs five rounds of message passing, and makes seven predictions." src="docs/assets/method.png">
 
 1. **Unify the data.** Materials Project, JARVIS and MAGNDATA are merged into 198,569 crystal graphs, with
    duplicates matched by structure.
@@ -25,6 +25,10 @@ then spends expensive first-principles calculations only on the most promising c
 4. **Check with DFT.** Selected candidates go through Quantum ESPRESSO.
 
 ## Results
+
+<img alt="Nested circles with areas to scale: 554,054 crystals screened, 183,553 predicted magnetic, 285 shortlisted" src="docs/assets/search.png">
+
+Circle areas are to scale. The last two counts are model predictions, not experiments.
 
 **Model**, on 19,857 held-out materials:
 
